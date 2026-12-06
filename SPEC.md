@@ -259,8 +259,9 @@
 - **배포 단위는 하나**다. Redis, 메시지 큐, 멀티모듈, MSA를 쓰지 않는다.
 - 결과 계산(4장)은 도메인 계층의 순수 로직으로 두고, 저장소와 분리한다.
 - DB 연결 문자열 등 환경마다 다른 값은 **환경 변수**로 받는다. 예: `spring.mongodb.uri=${MONGODB_URI}`. Spring Boot 4부터 키가 `spring.data.mongodb.uri`에서 `spring.mongodb.uri`로 바뀌었고, 예전 키는 동작하지 않는다. 무료 클러스터에서 유료 티어로 옮길 때 재배포만으로 바꾸기 위해서다.
-- 6장의 동시성 처리에 **멀티 다큐먼트 트랜잭션**을 쓰므로 MongoDB는 레플리카 셋이어야 한다. Atlas는 기본이 레플리카 셋이고, 테스트는 Testcontainers(단일 노드 레플리카 셋), 로컬 실행은 단일 노드 레플리카 셋(`--replSet` + `rs.initiate()`)으로 띄운다.
+- 6장의 동시성 처리에 **멀티 다큐먼트 트랜잭션**을 쓰므로 MongoDB는 레플리카 셋이어야 한다. Atlas는 기본이 레플리카 셋이고, 로컬 실행과 테스트는 단일 노드 레플리카 셋(`--replSet` + `rs.initiate()`)으로 띄운다.
 - 로컬 실행: 저장소 루트의 `compose.yaml`로 MongoDB를 띄우고(`docker compose up -d`), `dev` 프로파일로 실행하면 `application-dev.yaml`의 로컬 접속 정보를 쓴다.
+- 테스트: Testcontainers를 쓰지 않고 같은 로컬 MongoDB를 쓴다. Gradle 테스트 태스크가 `dev` 프로파일을 켜므로 개발 실행과 같은 DB를 쓴다. 로컬 MongoDB는 개발·테스트용이라 데이터가 섞여도 된다. 저장소 테스트를 실행하기 전에 `docker compose up -d`가 필요하다.
 
 ### 7.3 링크 미리보기 (OG 메타 태그)
 카카오톡 같은 메신저의 크롤러는 JavaScript를 실행하지 않으므로, SPA만으로는 투표마다 다른 미리보기를 만들 수 없다.

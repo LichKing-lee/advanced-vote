@@ -30,4 +30,6 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // 테스트도 dev 프로파일로 compose.yaml의 로컬 MongoDB를 쓴다 (application-dev.yaml).
+    systemProperty("spring.profiles.active", "dev")
 }
