@@ -1,0 +1,29 @@
+# 로컬 개발용 MongoDB (dev 프로파일).
+# 트랜잭션을 쓰므로 단일 노드 레플리카 셋으로 띄운다 (SPEC 7.2).
+#   시작: docker compose up -d
+#   중지: docker compose down        (데이터 유지)
+#   초기화: docker compose down -v   (데이터 삭제)
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    # 처음 뜰 때 레플리카 셋을 초기화한다. 이미 초기화돼 있으면 상태만 확인한다.
+    # 호스트의 애플리케이션이 접속할 수 있도록 멤버 주소를 localhost:27017로 둔다.
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      start_period: 10s
+      retries: 10
+
+volumes:
+  mongo-data:

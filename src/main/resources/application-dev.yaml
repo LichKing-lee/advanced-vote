@@ -1,0 +1,5 @@
+# 로컬 개발용 설정. compose.yaml로 띄운 MongoDB에 접속한다.
+# 실행: ./gradlew bootRun --args='--spring.profiles.active=dev'
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/advanced-vote?replicaSet=rs0
