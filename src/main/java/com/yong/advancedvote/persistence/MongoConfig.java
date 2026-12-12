@@ -11,12 +11,6 @@ import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
 @Configuration(proxyBeanMethods = false)
 public class MongoConfig {
-
-    /**
-     * id 값 객체 컨버터를 등록한다 ({@link IdConverters}).
-     * 이 빈이 Spring Boot의 기본 {@code MongoCustomConversions}를 대신하므로,
-     * {@code spring.data.mongodb.representation.big-decimal} 설정은 적용되지 않는다 (지금은 쓰지 않는다).
-     */
     @Bean
     MongoCustomConversions mongoCustomConversions() {
         return MongoCustomConversions.create(adapter -> adapter.registerConverters(IdConverters.all()));

@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * 투표 결과를 계산한다 (SPEC 4장).
- * 저장소나 웹 계층에 의존하지 않는 순수 로직이며, 결과는 저장하지 않고 조회할 때마다 계산한다.
- */
 public final class PollResultCalculator {
 
     /** 순위 규칙 1~3: 불가 수 오름차순 → 좋아요 수 내림차순 → 등록 순서 오름차순. */
