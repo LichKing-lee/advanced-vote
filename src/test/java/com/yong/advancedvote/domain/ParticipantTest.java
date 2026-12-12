@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,12 +28,15 @@ class ParticipantTest {
 
     @Test
     void SPEC_6장의_모양으로_저장된다() {
-        Participant participant = participant(UUID.randomUUID().toString());
+        Participant participant = participant(ParticipantId.generate());
 
         mongoTemplate.insert(participant);
 
-        Document raw = mongoTemplate.getCollection("participants").find(eq("_id", participant.id())).first();
+        Document raw = mongoTemplate.getCollection("participants").find(eq("_id", participant.id().value())).first();
         assertThat(raw).isNotNull();
+        // id 값 객체는 임베디드 다큐먼트가 아니라 문자열로 저장된다
+        assertThat(raw.get("_id")).isEqualTo(participant.id().value());
+        assertThat(raw.get("pollId")).isEqualTo(participant.pollId().value());
         assertThat(raw.keySet()).containsExactlyInAnyOrder(
                 "_id", "pollId", "name", "editTokenHash", "pinHash", "createdAt", "updatedAt", "answers");
         assertThat(raw.get("createdAt")).isInstanceOf(Date.class);
@@ -54,7 +56,7 @@ class ParticipantTest {
 
     @Test
     void 저장한_다큐먼트를_그대로_읽는다() {
-        Participant participant = participant(UUID.randomUUID().toString());
+        Participant participant = participant(ParticipantId.generate());
         mongoTemplate.insert(participant);
 
         Participant found = mongoTemplate.findById(participant.id(), Participant.class);
@@ -63,11 +65,11 @@ class ParticipantTest {
     }
 
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
-    private static Participant participant(String id) {
+    private static Participant participant(ParticipantId id) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         return new Participant(
                 id,
-                "poll-" + id,
+                PollId.generate(),
                 "B",
                 "sha256-hash",
                 "$2a$10$bcrypt-hash",

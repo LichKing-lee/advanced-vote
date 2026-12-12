@@ -5,10 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.yong.advancedvote.domain.Answer;
 import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
+import com.yong.advancedvote.domain.ParticipantId;
+import com.yong.advancedvote.domain.PollId;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
@@ -16,7 +17,7 @@ import org.springframework.context.annotation.Import;
 
 /**
  * {@link ParticipantRepository} 테스트. 로컬 MongoDB가 필요하다 (docker compose up -d).
- * 다른 테스트의 데이터와 섞이지 않도록 투표 id를 무작위로 만든다.
+ * 다른 테스트의 데이터와 섞이지 않도록 투표 id를 무작위로 만든다 ({@link PollId#generate()}).
  */
 @DataMongoTest
 @Import(MongoConfig.class)
@@ -27,13 +28,13 @@ class ParticipantRepositoryTest {
 
     @Test
     void 투표의_참여자만_참여_순서대로_읽는다() {
-        String pollId = UUID.randomUUID().toString();
+        PollId pollId = PollId.generate();
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         Participant later = participant(pollId, "A", now.plusSeconds(10));
         Participant earlier = participant(pollId, "B", now);
         participantRepository.insert(later);
         participantRepository.insert(earlier);
-        participantRepository.insert(participant(UUID.randomUUID().toString(), "C", now));
+        participantRepository.insert(participant(PollId.generate(), "C", now));
 
         List<Participant> found = participantRepository.findByPollIdOrderByCreatedAtAsc(pollId);
 
@@ -42,13 +43,13 @@ class ParticipantRepositoryTest {
 
     @Test
     void 참여자가_없으면_빈_목록이다() {
-        assertThat(participantRepository.findByPollIdOrderByCreatedAtAsc(UUID.randomUUID().toString())).isEmpty();
+        assertThat(participantRepository.findByPollIdOrderByCreatedAtAsc(PollId.generate())).isEmpty();
     }
 
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 넘기는 시각은 밀리초로 자른 값이어야 한다. */
-    private static Participant participant(String pollId, String name, Instant createdAt) {
+    private static Participant participant(PollId pollId, String name, Instant createdAt) {
         return new Participant(
-                UUID.randomUUID().toString(),
+                ParticipantId.generate(),
                 pollId,
                 name,
                 "sha256-hash",
