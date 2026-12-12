@@ -8,6 +8,7 @@ import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOption;
 import com.yong.advancedvote.domain.PollOptionId;
 import com.yong.advancedvote.domain.PollStatus;
+import com.yong.advancedvote.domain.TokenHash;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -60,7 +61,7 @@ class PollRepositoryTest {
                 id,
                 title,
                 "저녁 7시 강남역 근처",
-                "sha256-hash",
+                new TokenHash("sha256-hash"),
                 PollStatus.OPEN,
                 now.plus(3, ChronoUnit.DAYS),
                 0,

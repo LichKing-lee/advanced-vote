@@ -12,7 +12,7 @@ public record Poll(
         @Id PollId id,
         String title,
         @Nullable String description,
-        String adminTokenHash,
+        TokenHash adminTokenHash,
         PollStatus status,
         Instant deadline,
         int participantCount,

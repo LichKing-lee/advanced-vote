@@ -8,6 +8,8 @@ import com.yong.advancedvote.persistence.converter.StringToParticipantIdConverte
 import com.yong.advancedvote.persistence.converter.StringToPinHashConverter;
 import com.yong.advancedvote.persistence.converter.StringToPollIdConverter;
 import com.yong.advancedvote.persistence.converter.StringToPollOptionIdConverter;
+import com.yong.advancedvote.persistence.converter.StringToTokenHashConverter;
+import com.yong.advancedvote.persistence.converter.TokenHashToStringConverter;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,7 +33,9 @@ public class MongoConfig {
                 new PollOptionIdToStringConverter(),
                 new StringToPollOptionIdConverter(),
                 new PinHashToStringConverter(),
-                new StringToPinHashConverter())));
+                new StringToPinHashConverter(),
+                new TokenHashToStringConverter(),
+                new StringToTokenHashConverter())));
     }
 
     /**

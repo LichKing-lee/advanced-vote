@@ -36,6 +36,7 @@ class PollTest {
         assertThat(raw).isNotNull();
         // id 값 객체는 임베디드 다큐먼트가 아니라 문자열로 저장된다
         assertThat(raw.get("_id")).isEqualTo(poll.id().value());
+        assertThat(raw.get("adminTokenHash")).isEqualTo(poll.adminTokenHash().value());
         assertThat(raw.keySet()).containsExactlyInAnyOrder(
                 "_id", "title", "description", "adminTokenHash", "status", "deadline",
                 "participantCount", "createdAt", "updatedAt", "options");
@@ -60,6 +61,13 @@ class PollTest {
         assertThat(found).isEqualTo(poll);
     }
 
+    @Test
+    void toString에_관리_토큰_해시가_나오지_않는다() {
+        Poll poll = poll(PollId.generate());
+
+        assertThat(poll.toString()).doesNotContain(poll.adminTokenHash().value());
+    }
+
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
     private static Poll poll(PollId id) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
@@ -67,7 +75,7 @@ class PollTest {
                 id,
                 "12월 송년회 날짜",
                 "저녁 7시 강남역 근처",
-                "sha256-hash",
+                new TokenHash("sha256-hash"),
                 PollStatus.OPEN,
                 now.plus(3, ChronoUnit.DAYS),
                 0,
