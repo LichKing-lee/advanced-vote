@@ -47,7 +47,7 @@ class ParticipantTest {
         assertThat(answers).hasSize(3);
         // 메모만 있는 응답(불가)에는 level 키가 없다
         assertThat(answers.get(0)).containsOnlyKeys("optionId", "memo")
-                .containsEntry("optionId", "o1")
+                .containsEntry("optionId", 1L)
                 .containsEntry("memo", "출장");
         assertThat(answers.get(1)).containsOnlyKeys("optionId", "level", "memo")
                 .containsEntry("level", "IF_NEEDED");
@@ -87,8 +87,8 @@ class ParticipantTest {
                 now,
                 now,
                 List.of(
-                        new Answer(new PollOptionId("o1"), null, "출장"),
-                        new Answer(new PollOptionId("o2"), Level.IF_NEEDED, "약속 옮기면 가능"),
-                        new Answer(new PollOptionId("o3"), Level.GREAT, null)));
+                        new Answer(new PollOptionId(1), null, "출장"),
+                        new Answer(new PollOptionId(2), Level.IF_NEEDED, "약속 옮기면 가능"),
+                        new Answer(new PollOptionId(3), Level.GREAT, null)));
     }
 }

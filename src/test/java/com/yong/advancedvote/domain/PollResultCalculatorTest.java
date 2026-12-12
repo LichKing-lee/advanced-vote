@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.yong.advancedvote.domain.PollResult.Status;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PollResultCalculatorTest {
@@ -91,7 +91,7 @@ class PollResultCalculatorTest {
     @Test
     void 불가_수와_좋아요_수가_같으면_먼저_등록된_후보가_위다() {
         // 입력 순서와 등록 순서를 반대로 둔다.
-        List<PollOption> options = List.of(new PollOption(id("Q"), "Q", 1), new PollOption(id("P"), "P", 0));
+        List<PollOption> options = List.of(new PollOption(id("Q"), "Q"), new PollOption(id("P"), "P"));
         List<Participant> participants = List.of(participant("A", great("P"), great("Q")));
 
         PollResult result = PollResultCalculator.calculate(options, participants);
@@ -109,10 +109,9 @@ class PollResultCalculatorTest {
         assertThat(result.winner()).isEmpty();
     }
 
-    /** 라벨을 id로도 쓰고, 넘긴 순서를 등록 순서로 쓴다. */
     private static List<PollOption> options(String... labels) {
-        return IntStream.range(0, labels.length)
-                .mapToObj(i -> new PollOption(id(labels[i]), labels[i], i))
+        return Arrays.stream(labels)
+                .map(label -> new PollOption(id(label), label))
                 .toList();
     }
 
@@ -122,8 +121,14 @@ class PollResultCalculatorTest {
         return new Participant(ParticipantId.generate(), PollId.generate(), name, new TokenHash("edit-token-hash"), new PinHash("pin-hash"), now, now, List.of(answers));
     }
 
+    private static final List<String> LABELS = List.of("12/1", "12/2", "12/3", "12/4", "12/5", "X", "Y", "P", "Q");
+
     private static PollOptionId id(String label) {
-        return new PollOptionId(label);
+        int index = LABELS.indexOf(label);
+        if (index < 0) {
+            throw new IllegalArgumentException("LABELS에 없는 라벨: " + label);
+        }
+        return new PollOptionId(index + 1);
     }
 
     private static Answer great(String label) {

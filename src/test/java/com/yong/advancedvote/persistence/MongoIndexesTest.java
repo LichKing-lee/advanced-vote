@@ -82,6 +82,6 @@ class MongoIndexesTest {
                 new PinHash("$2a$10$hash"),
                 now,
                 now,
-                List.of(new Answer(new PollOptionId("o1"), Level.GREAT, null)));
+                List.of(new Answer(new PollOptionId(1), Level.GREAT, null)));
     }
 }

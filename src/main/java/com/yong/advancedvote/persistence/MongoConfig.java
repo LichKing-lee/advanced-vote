@@ -1,13 +1,13 @@
 package com.yong.advancedvote.persistence;
 
+import com.yong.advancedvote.persistence.converter.LongToPollOptionIdConverter;
 import com.yong.advancedvote.persistence.converter.ParticipantIdToStringConverter;
 import com.yong.advancedvote.persistence.converter.PinHashToStringConverter;
 import com.yong.advancedvote.persistence.converter.PollIdToStringConverter;
-import com.yong.advancedvote.persistence.converter.PollOptionIdToStringConverter;
+import com.yong.advancedvote.persistence.converter.PollOptionIdToLongConverter;
 import com.yong.advancedvote.persistence.converter.StringToParticipantIdConverter;
 import com.yong.advancedvote.persistence.converter.StringToPinHashConverter;
 import com.yong.advancedvote.persistence.converter.StringToPollIdConverter;
-import com.yong.advancedvote.persistence.converter.StringToPollOptionIdConverter;
 import com.yong.advancedvote.persistence.converter.StringToTokenHashConverter;
 import com.yong.advancedvote.persistence.converter.TokenHashToStringConverter;
 import java.util.List;
@@ -30,8 +30,8 @@ public class MongoConfig {
                 new StringToPollIdConverter(),
                 new ParticipantIdToStringConverter(),
                 new StringToParticipantIdConverter(),
-                new PollOptionIdToStringConverter(),
-                new StringToPollOptionIdConverter(),
+                new PollOptionIdToLongConverter(),
+                new LongToPollOptionIdConverter(),
                 new PinHashToStringConverter(),
                 new StringToPinHashConverter(),
                 new TokenHashToStringConverter(),
