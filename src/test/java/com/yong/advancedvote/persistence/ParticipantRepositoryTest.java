@@ -6,6 +6,7 @@ import com.yong.advancedvote.domain.Answer;
 import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
 import com.yong.advancedvote.domain.ParticipantId;
+import com.yong.advancedvote.domain.PinHash;
 import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOptionId;
 import java.time.Instant;
@@ -54,7 +55,7 @@ class ParticipantRepositoryTest {
                 pollId,
                 name,
                 "sha256-hash",
-                "$2a$10$hash",
+                new PinHash("$2a$10$hash"),
                 createdAt,
                 createdAt,
                 List.of(new Answer(new PollOptionId("o1"), null, "출장"), new Answer(new PollOptionId("o2"), Level.IF_NEEDED, "약속 옮기면 가능")));
