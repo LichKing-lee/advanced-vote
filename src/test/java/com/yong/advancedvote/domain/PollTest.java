@@ -1,10 +1,9 @@
-package com.yong.advancedvote.persistence;
+package com.yong.advancedvote.domain;
 
 import static com.mongodb.client.model.Filters.eq;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.yong.advancedvote.domain.PollOption;
-import com.yong.advancedvote.domain.PollStatus;
+import com.yong.advancedvote.persistence.MongoConfig;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -18,19 +17,19 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.mongodb.core.MongoTemplate;
 
 /**
- * 로컬 MongoDB가 필요하다 (docker compose up -d).
+ * {@link Poll}의 MongoDB 매핑 테스트. 로컬 MongoDB가 필요하다 (docker compose up -d).
  * {@code @DataMongoTest}는 직접 만든 설정 클래스를 스캔하지 않으므로 {@link MongoConfig}를 직접 가져온다.
  */
 @DataMongoTest
 @Import(MongoConfig.class)
-class PollDocumentTest {
+class PollTest {
 
     @Autowired
     MongoTemplate mongoTemplate;
 
     @Test
     void SPEC_6장의_모양으로_저장된다() {
-        PollDocument poll = poll(UUID.randomUUID().toString());
+        Poll poll = poll(UUID.randomUUID().toString());
 
         mongoTemplate.insert(poll);
 
@@ -52,27 +51,18 @@ class PollDocumentTest {
 
     @Test
     void 저장한_다큐먼트를_그대로_읽는다() {
-        PollDocument poll = poll(UUID.randomUUID().toString());
+        Poll poll = poll(UUID.randomUUID().toString());
         mongoTemplate.insert(poll);
 
-        PollDocument found = mongoTemplate.findById(poll.id(), PollDocument.class);
+        Poll found = mongoTemplate.findById(poll.id(), Poll.class);
 
         assertThat(found).isEqualTo(poll);
     }
 
-    @Test
-    void 후보를_도메인_타입으로_바꾼다() {
-        PollDocument poll = poll("any");
-
-        assertThat(poll.toPollOptions()).containsExactly(
-                new PollOption("o1", "12/1", 0),
-                new PollOption("o2", "12/2", 1));
-    }
-
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
-    private static PollDocument poll(String id) {
+    private static Poll poll(String id) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
-        return new PollDocument(
+        return new Poll(
                 id,
                 "12월 송년회 날짜",
                 "저녁 7시 강남역 근처",
@@ -82,6 +72,6 @@ class PollDocumentTest {
                 0,
                 now,
                 now,
-                List.of(new PollDocument.Option("o1", "12/1", 0), new PollDocument.Option("o2", "12/2", 1)));
+                List.of(new PollOption("o1", "12/1", 0), new PollOption("o2", "12/2", 1)));
     }
 }

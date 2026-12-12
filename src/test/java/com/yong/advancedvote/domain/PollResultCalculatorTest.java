@@ -5,8 +5,8 @@ import static com.yong.advancedvote.domain.Level.IF_NEEDED;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.yong.advancedvote.domain.PollResult.Status;
+import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -15,12 +15,12 @@ class PollResultCalculatorTest {
     @Test
     void 예시1_전원_가능한_후보가_1위가_된다() {
         List<PollOption> options = options("12/1", "12/2", "12/3", "12/4", "12/5");
-        List<Ballot> ballots = List.of(
-                ballot("A", Map.of("12/1", pick(GREAT), "12/2", pick(GREAT), "12/3", pick(GREAT))),
-                ballot("B", Map.of("12/2", pick(IF_NEEDED), "12/4", pick(GREAT), "12/5", pick(GREAT))),
-                ballot("C", Map.of("12/1", pick(GREAT), "12/2", pick(GREAT), "12/5", pick(GREAT))));
+        List<Participant> participants = List.of(
+                participant("A", great("12/1"), great("12/2"), great("12/3")),
+                participant("B", ifNeeded("12/2"), great("12/4"), great("12/5")),
+                participant("C", great("12/1"), great("12/2"), great("12/5")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(result.status()).isEqualTo(Status.ALL_AVAILABLE);
         assertThat(result.participantCount()).isEqualTo(3);
@@ -35,12 +35,12 @@ class PollResultCalculatorTest {
     @Test
     void 예시2_좋아요_수보다_불가_수를_먼저_본다() {
         List<PollOption> options = options("X", "Y");
-        List<Ballot> ballots = List.of(
-                ballot("A", Map.of("X", pick(GREAT), "Y", pick(IF_NEEDED))),
-                ballot("B", Map.of("Y", pick(IF_NEEDED))),
-                ballot("C", Map.of("X", pick(GREAT), "Y", pick(IF_NEEDED))));
+        List<Participant> participants = List.of(
+                participant("A", great("X"), ifNeeded("Y")),
+                participant("B", ifNeeded("Y")),
+                participant("C", great("X"), ifNeeded("Y")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(result.status()).isEqualTo(Status.ALL_AVAILABLE);
         assertThat(labels(result)).containsExactly("Y", "X");
@@ -49,12 +49,12 @@ class PollResultCalculatorTest {
     @Test
     void 모든_후보에_불가가_있으면_불가가_가장_적은_후보와_불가_사유를_보여준다() {
         List<PollOption> options = options("P", "Q");
-        List<Ballot> ballots = List.of(
-                ballot("A", Map.of("P", pick(GREAT))),
-                ballot("B", Map.of("P", memoOnly("출장"), "Q", pick(GREAT))),
-                ballot("C", Map.of("P", pick(IF_NEEDED))));
+        List<Participant> participants = List.of(
+                participant("A", great("P")),
+                participant("B", memoOnly("P", "출장"), great("Q")),
+                participant("C", ifNeeded("P")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(result.status()).isEqualTo(Status.NO_OPTION_FOR_ALL);
         assertThat(labels(result)).containsExactly("P", "Q");
@@ -66,10 +66,10 @@ class PollResultCalculatorTest {
     @Test
     void 메모가_있어도_단계를_골랐으면_불가가_아니다() {
         List<PollOption> options = options("P");
-        List<Ballot> ballots = List.of(
-                ballot("A", Map.of("P", new Response(IF_NEEDED, "약속 옮기면 가능"))));
+        List<Participant> participants = List.of(
+                participant("A", new Answer("P", IF_NEEDED, "약속 옮기면 가능")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(result.status()).isEqualTo(Status.ALL_AVAILABLE);
         assertThat(result.winner().orElseThrow().ifNeeded()).containsExactly("A");
@@ -79,11 +79,11 @@ class PollResultCalculatorTest {
     void 불가_수가_같으면_좋아요가_많은_후보가_위다() {
         // 나중에 등록된 Q가 좋아요 1개로 위다.
         List<PollOption> options = options("P", "Q");
-        List<Ballot> ballots = List.of(
-                ballot("A", Map.of("P", pick(IF_NEEDED), "Q", pick(GREAT))),
-                ballot("B", Map.of("P", pick(IF_NEEDED), "Q", pick(IF_NEEDED))));
+        List<Participant> participants = List.of(
+                participant("A", ifNeeded("P"), great("Q")),
+                participant("B", ifNeeded("P"), ifNeeded("Q")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(labels(result)).containsExactly("Q", "P");
     }
@@ -92,9 +92,9 @@ class PollResultCalculatorTest {
     void 불가_수와_좋아요_수가_같으면_먼저_등록된_후보가_위다() {
         // 입력 순서와 등록 순서를 반대로 둔다.
         List<PollOption> options = List.of(new PollOption("Q", "Q", 1), new PollOption("P", "P", 0));
-        List<Ballot> ballots = List.of(ballot("A", Map.of("P", pick(GREAT), "Q", pick(GREAT))));
+        List<Participant> participants = List.of(participant("A", great("P"), great("Q")));
 
-        PollResult result = PollResultCalculator.calculate(options, ballots);
+        PollResult result = PollResultCalculator.calculate(options, participants);
 
         assertThat(labels(result)).containsExactly("P", "Q");
     }
@@ -116,16 +116,22 @@ class PollResultCalculatorTest {
                 .toList();
     }
 
-    private static Ballot ballot(String name, Map<String, Response> responses) {
-        return new Ballot(name, responses);
+    /** 계산에 쓰지 않는 필드는 아무 값이나 채운다. */
+    private static Participant participant(String name, Answer... answers) {
+        Instant now = Instant.now();
+        return new Participant(name, "poll", name, "edit-token-hash", "pin-hash", now, now, List.of(answers));
     }
 
-    private static Response pick(Level level) {
-        return new Response(level, null);
+    private static Answer great(String optionId) {
+        return new Answer(optionId, GREAT, null);
     }
 
-    private static Response memoOnly(String memo) {
-        return new Response(null, memo);
+    private static Answer ifNeeded(String optionId) {
+        return new Answer(optionId, IF_NEEDED, null);
+    }
+
+    private static Answer memoOnly(String optionId, String memo) {
+        return new Answer(optionId, null, memo);
     }
 
     private static List<String> labels(PollResult result) {

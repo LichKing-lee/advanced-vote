@@ -19,36 +19,36 @@ public final class PollResultCalculator {
     private PollResultCalculator() {
     }
 
-    public static PollResult calculate(List<PollOption> options, List<Ballot> ballots) {
-        if (ballots.isEmpty()) {
+    public static PollResult calculate(List<PollOption> options, List<Participant> participants) {
+        if (participants.isEmpty()) {
             return new PollResult(PollResult.Status.NO_RESPONSES, 0, List.of());
         }
 
         List<OptionTally> ranking = options.stream()
-                .map(option -> tally(option, ballots))
+                .map(option -> tally(option, participants))
                 .sorted(RANKING)
                 .toList();
 
         PollResult.Status status = ranking.getFirst().vetoCount() == 0
                 ? PollResult.Status.ALL_AVAILABLE
                 : PollResult.Status.NO_OPTION_FOR_ALL;
-        return new PollResult(status, ballots.size(), ranking);
+        return new PollResult(status, participants.size(), ranking);
     }
 
-    private static OptionTally tally(PollOption option, List<Ballot> ballots) {
+    private static OptionTally tally(PollOption option, List<Participant> participants) {
         int greatCount = 0;
         List<String> ifNeeded = new ArrayList<>();
         List<Veto> vetoes = new ArrayList<>();
 
-        for (Ballot ballot : ballots) {
-            Response response = ballot.responseFor(option.id()).orElse(null);
-            if (response == null || response.isVeto()) {
-                String memo = response == null ? null : response.memo();
-                vetoes.add(new Veto(ballot.participantName(), memo));
-            } else if (response.level() == Level.GREAT) {
+        for (Participant participant : participants) {
+            Answer answer = participant.answerFor(option.id()).orElse(null);
+            if (answer == null || answer.isVeto()) {
+                String memo = answer == null ? null : answer.memo();
+                vetoes.add(new Veto(participant.name(), memo));
+            } else if (answer.level() == Level.GREAT) {
                 greatCount++;
             } else {
-                ifNeeded.add(ballot.participantName());
+                ifNeeded.add(participant.name());
             }
         }
 
