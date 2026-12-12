@@ -10,7 +10,7 @@ public final class PollResultCalculator {
     private static final Comparator<OptionTally> RANKING = Comparator
             .comparingInt(OptionTally::vetoCount)
             .thenComparing(Comparator.comparingInt(OptionTally::greatCount).reversed())
-            .thenComparingInt(tally -> tally.option().order());
+            .thenComparingLong(tally -> tally.option().id().value());
 
     private PollResultCalculator() {
     }

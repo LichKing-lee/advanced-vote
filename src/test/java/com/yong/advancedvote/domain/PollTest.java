@@ -47,7 +47,7 @@ class PollTest {
         assertThat(options).hasSize(2);
         assertThat(options.getFirst()).containsEntry("id", 1L)
                 .containsEntry("label", "12/1")
-                .containsEntry("order", 0)
+                .doesNotContainKey("order")
                 .doesNotContainKey("_id");
     }
 
@@ -81,6 +81,6 @@ class PollTest {
                 0,
                 now,
                 now,
-                List.of(new PollOption(new PollOptionId(1), "12/1", 0), new PollOption(new PollOptionId(2), "12/2", 1)));
+                List.of(new PollOption(new PollOptionId(1), "12/1"), new PollOption(new PollOptionId(2), "12/2")));
     }
 }
