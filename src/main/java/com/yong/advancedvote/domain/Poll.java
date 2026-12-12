@@ -11,7 +11,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @Document("polls")
 public record Poll(
-        @Id String id,
+        @Id PollId id,
         String title,
         String description,
         String adminTokenHash,

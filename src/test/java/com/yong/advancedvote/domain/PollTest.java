@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,12 +28,14 @@ class PollTest {
 
     @Test
     void SPEC_6장의_모양으로_저장된다() {
-        Poll poll = poll(UUID.randomUUID().toString());
+        Poll poll = poll(PollId.generate());
 
         mongoTemplate.insert(poll);
 
-        Document raw = mongoTemplate.getCollection("polls").find(eq("_id", poll.id())).first();
+        Document raw = mongoTemplate.getCollection("polls").find(eq("_id", poll.id().value())).first();
         assertThat(raw).isNotNull();
+        // id 값 객체는 임베디드 다큐먼트가 아니라 문자열로 저장된다
+        assertThat(raw.get("_id")).isEqualTo(poll.id().value());
         assertThat(raw.keySet()).containsExactlyInAnyOrder(
                 "_id", "title", "description", "adminTokenHash", "status", "deadline",
                 "participantCount", "createdAt", "updatedAt", "options");
@@ -51,7 +52,7 @@ class PollTest {
 
     @Test
     void 저장한_다큐먼트를_그대로_읽는다() {
-        Poll poll = poll(UUID.randomUUID().toString());
+        Poll poll = poll(PollId.generate());
         mongoTemplate.insert(poll);
 
         Poll found = mongoTemplate.findById(poll.id(), Poll.class);
@@ -60,7 +61,7 @@ class PollTest {
     }
 
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
-    private static Poll poll(String id) {
+    private static Poll poll(PollId id) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         return new Poll(
                 id,

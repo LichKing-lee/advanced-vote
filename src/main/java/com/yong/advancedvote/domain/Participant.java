@@ -13,8 +13,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @Document("participants")
 public record Participant(
-        @Id String id,
-        String pollId,
+        @Id ParticipantId id,
+        PollId pollId,
         String name,
         String editTokenHash,
         String pinHash,

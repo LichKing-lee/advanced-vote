@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.yong.advancedvote.domain.Poll;
+import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOption;
 import com.yong.advancedvote.domain.PollStatus;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
@@ -29,7 +29,7 @@ class PollRepositoryTest {
 
     @Test
     void insert한_투표를_id로_읽는다() {
-        Poll poll = poll(UUID.randomUUID().toString(), "12월 송년회 날짜");
+        Poll poll = poll(PollId.generate(), "12월 송년회 날짜");
 
         pollRepository.insert(poll);
 
@@ -38,7 +38,7 @@ class PollRepositoryTest {
 
     @Test
     void 같은_id로_다시_insert하면_DuplicateKeyException이고_기존_다큐먼트는_그대로다() {
-        String id = UUID.randomUUID().toString();
+        PollId id = PollId.generate();
         Poll original = poll(id, "원래 제목");
         pollRepository.insert(original);
 
@@ -49,11 +49,11 @@ class PollRepositoryTest {
 
     @Test
     void 없는_id는_빈_값이다() {
-        assertThat(pollRepository.findById(UUID.randomUUID().toString())).isEmpty();
+        assertThat(pollRepository.findById(PollId.generate())).isEmpty();
     }
 
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
-    private static Poll poll(String id, String title) {
+    private static Poll poll(PollId id, String title) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         return new Poll(
                 id,

@@ -6,10 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.yong.advancedvote.domain.Answer;
 import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
+import com.yong.advancedvote.domain.ParticipantId;
+import com.yong.advancedvote.domain.PollId;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
@@ -49,7 +50,7 @@ class MongoIndexesTest {
 
     @Test
     void 같은_투표에_같은_이름이면_DuplicateKeyException이다() {
-        String pollId = UUID.randomUUID().toString();
+        PollId pollId = PollId.generate();
         participantRepository.insert(participant(pollId, "B"));
 
         assertThatThrownBy(() -> participantRepository.insert(participant(pollId, "B")))
@@ -59,8 +60,8 @@ class MongoIndexesTest {
 
     @Test
     void 다른_투표면_같은_이름도_저장된다() {
-        String pollId = UUID.randomUUID().toString();
-        String otherPollId = UUID.randomUUID().toString();
+        PollId pollId = PollId.generate();
+        PollId otherPollId = PollId.generate();
         participantRepository.insert(participant(pollId, "B"));
 
         participantRepository.insert(participant(otherPollId, "B"));
@@ -68,10 +69,10 @@ class MongoIndexesTest {
         assertThat(participantRepository.findByPollIdOrderByCreatedAtAsc(otherPollId)).hasSize(1);
     }
 
-    private static Participant participant(String pollId, String name) {
+    private static Participant participant(PollId pollId, String name) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         return new Participant(
-                UUID.randomUUID().toString(),
+                ParticipantId.generate(),
                 pollId,
                 name,
                 "sha256-hash",
