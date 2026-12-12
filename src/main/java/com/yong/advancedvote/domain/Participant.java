@@ -11,7 +11,7 @@ public record Participant(
         @Id ParticipantId id,
         PollId pollId,
         String name,
-        String editTokenHash,
+        TokenHash editTokenHash,
         PinHash pinHash,
         Instant createdAt,
         Instant updatedAt,

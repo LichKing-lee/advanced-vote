@@ -119,7 +119,7 @@ class PollResultCalculatorTest {
     /** 계산에 쓰지 않는 필드는 아무 값이나 채운다. */
     private static Participant participant(String name, Answer... answers) {
         Instant now = Instant.now();
-        return new Participant(ParticipantId.generate(), PollId.generate(), name, "edit-token-hash", new PinHash("pin-hash"), now, now, List.of(answers));
+        return new Participant(ParticipantId.generate(), PollId.generate(), name, new TokenHash("edit-token-hash"), new PinHash("pin-hash"), now, now, List.of(answers));
     }
 
     private static PollOptionId id(String label) {

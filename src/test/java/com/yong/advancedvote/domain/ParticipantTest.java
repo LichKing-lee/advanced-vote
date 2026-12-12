@@ -37,6 +37,7 @@ class ParticipantTest {
         // id 값 객체는 임베디드 다큐먼트가 아니라 문자열로 저장된다
         assertThat(raw.get("_id")).isEqualTo(participant.id().value());
         assertThat(raw.get("pollId")).isEqualTo(participant.pollId().value());
+        assertThat(raw.get("editTokenHash")).isEqualTo(participant.editTokenHash().value());
         assertThat(raw.get("pinHash")).isEqualTo(participant.pinHash().value());
         assertThat(raw.keySet()).containsExactlyInAnyOrder(
                 "_id", "pollId", "name", "editTokenHash", "pinHash", "createdAt", "updatedAt", "answers");
@@ -66,10 +67,12 @@ class ParticipantTest {
     }
 
     @Test
-    void toString에_PIN_해시가_나오지_않는다() {
+    void toString에_해시가_나오지_않는다() {
         Participant participant = participant(ParticipantId.generate());
 
-        assertThat(participant.toString()).doesNotContain(participant.pinHash().value());
+        assertThat(participant.toString())
+                .doesNotContain(participant.editTokenHash().value())
+                .doesNotContain(participant.pinHash().value());
     }
 
     /** MongoDB는 시각을 밀리초까지만 저장하므로, 비교할 수 있게 밀리초로 자른다. */
@@ -79,7 +82,7 @@ class ParticipantTest {
                 id,
                 PollId.generate(),
                 "B",
-                "sha256-hash",
+                new TokenHash("sha256-hash"),
                 new PinHash("$2a$10$bcrypt-hash"),
                 now,
                 now,

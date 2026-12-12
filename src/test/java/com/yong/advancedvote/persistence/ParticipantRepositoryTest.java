@@ -9,6 +9,7 @@ import com.yong.advancedvote.domain.ParticipantId;
 import com.yong.advancedvote.domain.PinHash;
 import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOptionId;
+import com.yong.advancedvote.domain.TokenHash;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -54,7 +55,7 @@ class ParticipantRepositoryTest {
                 ParticipantId.generate(),
                 pollId,
                 name,
-                "sha256-hash",
+                new TokenHash("sha256-hash"),
                 new PinHash("$2a$10$hash"),
                 createdAt,
                 createdAt,
