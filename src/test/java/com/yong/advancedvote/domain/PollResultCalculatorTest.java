@@ -122,8 +122,14 @@ class PollResultCalculatorTest {
         return new Participant(ParticipantId.generate(), PollId.generate(), name, new TokenHash("edit-token-hash"), new PinHash("pin-hash"), now, now, List.of(answers));
     }
 
+    private static final List<String> LABELS = List.of("12/1", "12/2", "12/3", "12/4", "12/5", "X", "Y", "P", "Q");
+
     private static PollOptionId id(String label) {
-        return new PollOptionId(label);
+        int index = LABELS.indexOf(label);
+        if (index < 0) {
+            throw new IllegalArgumentException("LABELS에 없는 라벨: " + label);
+        }
+        return new PollOptionId(index + 1);
     }
 
     private static Answer great(String label) {

@@ -59,6 +59,6 @@ class ParticipantRepositoryTest {
                 new PinHash("$2a$10$hash"),
                 createdAt,
                 createdAt,
-                List.of(new Answer(new PollOptionId("o1"), null, "출장"), new Answer(new PollOptionId("o2"), Level.IF_NEEDED, "약속 옮기면 가능")));
+                List.of(new Answer(new PollOptionId(1), null, "출장"), new Answer(new PollOptionId(2), Level.IF_NEEDED, "약속 옮기면 가능")));
     }
 }

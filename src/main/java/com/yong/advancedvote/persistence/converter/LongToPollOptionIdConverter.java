@@ -5,10 +5,10 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
 
 @ReadingConverter
-public class StringToPollOptionIdConverter implements Converter<String, PollOptionId> {
+public class LongToPollOptionIdConverter implements Converter<Long, PollOptionId> {
 
     @Override
-    public PollOptionId convert(String source) {
+    public PollOptionId convert(Long source) {
         return new PollOptionId(source);
     }
 }

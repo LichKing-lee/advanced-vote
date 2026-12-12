@@ -67,6 +67,6 @@ class PollRepositoryTest {
                 0,
                 now,
                 now,
-                List.of(new PollOption(new PollOptionId("o1"), "12/1", 0), new PollOption(new PollOptionId("o2"), "12/2", 1)));
+                List.of(new PollOption(new PollOptionId(1), "12/1", 0), new PollOption(new PollOptionId(2), "12/2", 1)));
     }
 }
