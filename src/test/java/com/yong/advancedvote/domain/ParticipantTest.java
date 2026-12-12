@@ -76,8 +76,8 @@ class ParticipantTest {
                 now,
                 now,
                 List.of(
-                        new Answer("o1", null, "출장"),
-                        new Answer("o2", Level.IF_NEEDED, "약속 옮기면 가능"),
-                        new Answer("o3", Level.GREAT, null)));
+                        new Answer(new PollOptionId("o1"), null, "출장"),
+                        new Answer(new PollOptionId("o2"), Level.IF_NEEDED, "약속 옮기면 가능"),
+                        new Answer(new PollOptionId("o3"), Level.GREAT, null)));
     }
 }

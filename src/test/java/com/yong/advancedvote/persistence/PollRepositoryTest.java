@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.yong.advancedvote.domain.Poll;
 import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOption;
+import com.yong.advancedvote.domain.PollOptionId;
 import com.yong.advancedvote.domain.PollStatus;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -65,6 +66,6 @@ class PollRepositoryTest {
                 0,
                 now,
                 now,
-                List.of(new PollOption("o1", "12/1", 0), new PollOption("o2", "12/2", 1)));
+                List.of(new PollOption(new PollOptionId("o1"), "12/1", 0), new PollOption(new PollOptionId("o2"), "12/2", 1)));
     }
 }

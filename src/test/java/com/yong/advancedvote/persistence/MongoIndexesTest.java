@@ -8,6 +8,7 @@ import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
 import com.yong.advancedvote.domain.ParticipantId;
 import com.yong.advancedvote.domain.PollId;
+import com.yong.advancedvote.domain.PollOptionId;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -79,6 +80,6 @@ class MongoIndexesTest {
                 "$2a$10$hash",
                 now,
                 now,
-                List.of(new Answer("o1", Level.GREAT, null)));
+                List.of(new Answer(new PollOptionId("o1"), Level.GREAT, null)));
     }
 }
