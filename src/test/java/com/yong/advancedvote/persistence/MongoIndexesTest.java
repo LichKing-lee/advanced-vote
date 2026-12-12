@@ -7,6 +7,7 @@ import com.yong.advancedvote.domain.Answer;
 import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
 import com.yong.advancedvote.domain.ParticipantId;
+import com.yong.advancedvote.domain.PinHash;
 import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOptionId;
 import java.time.Instant;
@@ -77,7 +78,7 @@ class MongoIndexesTest {
                 pollId,
                 name,
                 "sha256-hash",
-                "$2a$10$hash",
+                new PinHash("$2a$10$hash"),
                 now,
                 now,
                 List.of(new Answer(new PollOptionId("o1"), Level.GREAT, null)));

@@ -12,7 +12,7 @@ public record Participant(
         PollId pollId,
         String name,
         String editTokenHash,
-        String pinHash,
+        PinHash pinHash,
         Instant createdAt,
         Instant updatedAt,
         List<Answer> answers) {
