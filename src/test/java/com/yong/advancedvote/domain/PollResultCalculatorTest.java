@@ -122,7 +122,6 @@ class PollResultCalculatorTest {
         return new Participant(ParticipantId.generate(), PollId.generate(), name, "edit-token-hash", "pin-hash", now, now, List.of(answers));
     }
 
-    /** 라벨로 후보 id를 만든다. 테스트에서는 라벨이 겹치지 않으므로 id로 써도 된다. */
     private static PollOptionId id(String label) {
         return new PollOptionId(label);
     }
