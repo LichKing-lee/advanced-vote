@@ -1,5 +1,10 @@
 package com.yong.advancedvote.persistence;
 
+import com.yong.advancedvote.persistence.converter.ParticipantIdToStringConverter;
+import com.yong.advancedvote.persistence.converter.PollIdToStringConverter;
+import com.yong.advancedvote.persistence.converter.StringToParticipantIdConverter;
+import com.yong.advancedvote.persistence.converter.StringToPollIdConverter;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
@@ -11,9 +16,14 @@ import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
 @Configuration(proxyBeanMethods = false)
 public class MongoConfig {
+    /** 컨버터가 없으면 id 값 객체가 {@code "_id": {"value": "..."}}처럼 임베디드 다큐먼트로 저장된다. */
     @Bean
     MongoCustomConversions mongoCustomConversions() {
-        return MongoCustomConversions.create(adapter -> adapter.registerConverters(IdConverters.all()));
+        return MongoCustomConversions.create(adapter -> adapter.registerConverters(List.of(
+                new PollIdToStringConverter(),
+                new StringToPollIdConverter(),
+                new ParticipantIdToStringConverter(),
+                new StringToParticipantIdConverter())));
     }
 
     /**
