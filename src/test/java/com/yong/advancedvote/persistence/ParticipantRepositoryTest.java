@@ -7,6 +7,7 @@ import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
 import com.yong.advancedvote.domain.ParticipantId;
 import com.yong.advancedvote.domain.PollId;
+import com.yong.advancedvote.domain.PollOptionId;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -56,6 +57,6 @@ class ParticipantRepositoryTest {
                 "$2a$10$hash",
                 createdAt,
                 createdAt,
-                List.of(new Answer("o1", null, "출장"), new Answer("o2", Level.IF_NEEDED, "약속 옮기면 가능")));
+                List.of(new Answer(new PollOptionId("o1"), null, "출장"), new Answer(new PollOptionId("o2"), Level.IF_NEEDED, "약속 옮기면 가능")));
     }
 }

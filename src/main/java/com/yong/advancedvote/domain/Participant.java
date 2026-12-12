@@ -21,7 +21,7 @@ public record Participant(
         answers = List.copyOf(answers);
     }
 
-    public Optional<Answer> answerFor(String optionId) {
+    public Optional<Answer> answerFor(PollOptionId optionId) {
         return answers.stream()
                 .filter(answer -> answer.optionId().equals(optionId))
                 .findFirst();
