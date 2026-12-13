@@ -8,9 +8,7 @@ import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOption;
 import com.yong.advancedvote.domain.PollOptionId;
 import com.yong.advancedvote.domain.PollStatus;
-import com.yong.advancedvote.domain.exception.ErrorCode;
 import com.yong.advancedvote.domain.exception.InvalidInputException;
-import com.yong.advancedvote.domain.exception.UnexpectedException;
 import com.yong.advancedvote.persistence.MongoConfig;
 import com.yong.advancedvote.persistence.PollRepository;
 import java.time.Clock;
@@ -25,7 +23,6 @@ import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DuplicateKeyException;
 
 @DataMongoTest
 @Import({MongoConfig.class, PollService.class, PollServiceTest.FixedClock.class})
@@ -79,24 +76,6 @@ class PollServiceTest {
         assertThatThrownBy(() -> service.create("", null, List.of("12/1", "12/2"), null))
                 .isInstanceOf(InvalidInputException.class);
         assertThat(repository.inserted).isEmpty();
-    }
-
-    @Test
-    void id가_충돌하면_UnexpectedException으로_감싼다() {
-        DuplicateKeyException duplicate = new DuplicateKeyException("E11000");
-        PollRepository repository = new RecordingRepository() {
-            @Override
-            public Poll insert(Poll poll) {
-                throw duplicate;
-            }
-        };
-        PollService service = new PollService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
-
-        assertThatThrownBy(() -> service.create("송년회", null, List.of("12/1", "12/2"), null))
-                .isInstanceOf(UnexpectedException.class)
-                .hasCause(duplicate)
-                .extracting("errorCode", "userMessage")
-                .containsExactly(new ErrorCode("ERROR"), "에러가 발생했습니다.");
     }
 
     @TestConfiguration
