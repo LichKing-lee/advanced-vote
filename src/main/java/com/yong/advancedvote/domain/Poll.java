@@ -33,8 +33,7 @@ public record Poll(
     private static final int OPTIONS_MIN = 2;
     private static final int OPTIONS_MAX = 20;
     private static final Duration DEADLINE_MIN_LEAD = Duration.ofMinutes(3);
-
-    public static final Instant NO_DEADLINE = Instant.parse("2099-12-31T14:59:00Z");
+    private static final Instant NO_DEADLINE = Instant.parse("2099-12-31T14:59:00Z");
 
     public Poll {
         options = List.copyOf(options);

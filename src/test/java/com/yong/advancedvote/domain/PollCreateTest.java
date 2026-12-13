@@ -35,7 +35,7 @@ class PollCreateTest {
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.description()).isEqualTo("강남역");
         assertThat(poll.status()).isEqualTo(PollStatus.OPEN);
-        assertThat(poll.deadline()).isEqualTo(Poll.NO_DEADLINE);
+        assertThat(poll.deadline()).isEqualTo(Instant.parse("2099-12-31T14:59:00Z"));
         assertThat(poll.participantCount()).isZero();
         assertThat(poll.createdAt()).isEqualTo(NOW);
         assertThat(poll.updatedAt()).isEqualTo(NOW);
