@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.yong.advancedvote.domain.exception.ErrorCode;
 import com.yong.advancedvote.domain.exception.InvalidInputException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.text.Normalizer;
 import java.util.List;
@@ -33,7 +35,7 @@ class PollCreateTest {
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.description()).isEqualTo("강남역");
         assertThat(poll.status()).isEqualTo(PollStatus.OPEN);
-        assertThat(poll.deadline()).isNull();
+        assertThat(poll.deadline()).isEqualTo(Poll.NO_DEADLINE);
         assertThat(poll.participantCount()).isZero();
         assertThat(poll.createdAt()).isEqualTo(NOW);
         assertThat(poll.updatedAt()).isEqualTo(NOW);
@@ -115,9 +117,8 @@ class PollCreateTest {
     }
 
     @ParameterizedTest
-    @NullSource
     @ValueSource(strings = {"", "   "})
-    void 제목이_비어_있으면_거절한다(@Nullable String title) {
+    void 제목이_비어_있으면_거절한다(String title) {
         assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, title, null, OPTIONS, null, NOW));
     }
 
@@ -155,6 +156,15 @@ class PollCreateTest {
     void 공백을_지운_뒤_같은_후보는_거절한다() {
         assertInvalidInput(() ->
                 Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " 12/1 "), null, NOW));
+    }
+
+    @Test
+    void 마감_시각이_없으면_2099년_12월_31일_23시_59분_한국_시각까지다() {
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, OPTIONS, null, NOW);
+
+        assertThat(poll.deadline()).isEqualTo(Instant.parse("2099-12-31T14:59:00Z"));
+        assertThat(poll.deadline().atZone(ZoneId.of("Asia/Seoul")).toLocalDateTime())
+                .isEqualTo(LocalDateTime.of(2099, 12, 31, 23, 59));
     }
 
     @Test

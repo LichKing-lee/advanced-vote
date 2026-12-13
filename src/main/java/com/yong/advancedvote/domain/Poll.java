@@ -21,7 +21,7 @@ public record Poll(
         @Nullable String description,
         TokenHash adminTokenHash,
         PollStatus status,
-        @Nullable Instant deadline,
+        Instant deadline,
         int participantCount,
         Instant createdAt,
         Instant updatedAt,
@@ -34,6 +34,8 @@ public record Poll(
     private static final int OPTIONS_MAX = 20;
     private static final Duration DEADLINE_MIN_LEAD = Duration.ofMinutes(3);
 
+    public static final Instant NO_DEADLINE = Instant.parse("2099-12-31T14:59:00Z");
+
     public Poll {
         options = List.copyOf(options);
     }
@@ -41,7 +43,7 @@ public record Poll(
     public static Poll create(
             PollId id,
             TokenHash adminTokenHash,
-            @Nullable String title,
+            String title,
             @Nullable String description,
             List<String> optionLabels,
             @Nullable Instant deadline,
@@ -59,8 +61,8 @@ public record Poll(
                 validOptions(optionLabels));
     }
 
-    private static String validTitle(@Nullable String title) {
-        String stripped = title == null ? "" : normalize(title);
+    private static String validTitle(String title) {
+        String stripped = normalize(title);
         int length = codePoints(stripped);
         if (length < 1 || length > TITLE_MAX) {
             throw new InvalidInputException(
@@ -107,9 +109,9 @@ public record Poll(
         return options;
     }
 
-    private static @Nullable Instant validDeadline(@Nullable Instant deadline, Instant now) {
+    private static Instant validDeadline(@Nullable Instant deadline, Instant now) {
         if (deadline == null) {
-            return null;
+            return NO_DEADLINE;
         }
         Instant truncated = deadline.truncatedTo(ChronoUnit.MINUTES);
         Instant earliest = now.truncatedTo(ChronoUnit.MINUTES).plus(DEADLINE_MIN_LEAD);
