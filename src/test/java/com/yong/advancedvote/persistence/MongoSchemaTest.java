@@ -8,6 +8,7 @@ import com.yong.advancedvote.domain.Level;
 import com.yong.advancedvote.domain.Participant;
 import com.yong.advancedvote.domain.ParticipantId;
 import com.yong.advancedvote.domain.PinHash;
+import com.yong.advancedvote.domain.Poll;
 import com.yong.advancedvote.domain.PollId;
 import com.yong.advancedvote.domain.PollOptionId;
 import com.yong.advancedvote.domain.TokenHash;
@@ -25,12 +26,12 @@ import org.springframework.data.mongodb.core.index.IndexField;
 import org.springframework.data.mongodb.core.index.IndexInfo;
 
 /**
- * {@link MongoIndexes} 테스트. 로컬 MongoDB가 필요하다 (docker compose up -d).
- * {@code @DataMongoTest}는 {@code @Component}를 스캔하지 않으므로 {@link MongoIndexes}를 직접 가져온다.
+ * {@link MongoSchema} 테스트. 로컬 MongoDB가 필요하다 (docker compose up -d).
+ * {@code @DataMongoTest}는 {@code @Component}를 스캔하지 않으므로 {@link MongoSchema}를 직접 가져온다.
  */
 @DataMongoTest
-@Import({MongoConfig.class, MongoIndexes.class})
-class MongoIndexesTest {
+@Import({MongoConfig.class, MongoSchema.class})
+class MongoSchemaTest {
 
     @Autowired
     MongoTemplate mongoTemplate;
@@ -38,10 +39,27 @@ class MongoIndexesTest {
     @Autowired
     ParticipantRepository participantRepository;
 
+    @Autowired
+    MongoSchema mongoSchema;
+
+    @Test
+    void polls와_participants_컬렉션이_있다() {
+        assertThat(mongoTemplate.collectionExists(Poll.class)).isTrue();
+        assertThat(mongoTemplate.collectionExists(Participant.class)).isTrue();
+    }
+
+    @Test
+    void 컬렉션과_인덱스가_이미_있어도_다시_실행할_수_있다() {
+        mongoSchema.afterSingletonsInstantiated();
+
+        assertThat(mongoTemplate.collectionExists(Poll.class)).isTrue();
+        assertThat(mongoTemplate.collectionExists(Participant.class)).isTrue();
+    }
+
     @Test
     void participants에_pollId_name_유니크_인덱스가_있다() {
         IndexInfo index = mongoTemplate.indexOps(Participant.class).getIndexInfo().stream()
-                .filter(info -> info.getName().equals(MongoIndexes.PARTICIPANT_POLL_ID_NAME))
+                .filter(info -> info.getName().equals(MongoSchema.PARTICIPANT_POLL_ID_NAME))
                 .findFirst()
                 .orElseThrow();
 
