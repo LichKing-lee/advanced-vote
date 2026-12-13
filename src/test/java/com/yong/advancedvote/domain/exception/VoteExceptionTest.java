@@ -52,6 +52,31 @@ class VoteExceptionTest {
     }
 
     @Test
+    void 코드_없이_만들면_ERROR_코드다() {
+        RuntimeException cause = new RuntimeException("db down");
+        ErrorCode error = new ErrorCode("ERROR");
+
+        assertThat(new TestException("log", "user", Level.INFO).getErrorCode()).isEqualTo(error);
+        assertThat(new TestException("log", Level.ERROR, cause).getErrorCode()).isEqualTo(error);
+        assertThat(new TestException("log", "user", Level.ERROR, cause).getErrorCode()).isEqualTo(error);
+    }
+
+    @Test
+    void 코드_없이_만들어도_메시지가_제자리에_들어간다() {
+        RuntimeException cause = new RuntimeException("db down");
+
+        VoteException withUserMessage = new TestException("log", "user", Level.ERROR, cause);
+        VoteException withoutUserMessage = new TestException("log", Level.ERROR, cause);
+
+        assertThat(withUserMessage.getLogMessage()).isEqualTo("log");
+        assertThat(withUserMessage.getUserMessage()).isEqualTo("user");
+        assertThat(withUserMessage.getCause()).isSameAs(cause);
+        assertThat(withoutUserMessage.getLogMessage()).isEqualTo("log");
+        assertThat(withoutUserMessage.getUserMessage()).isEqualTo("에러가 발생했습니다.");
+        assertThat(withoutUserMessage.getCause()).isSameAs(cause);
+    }
+
+    @Test
     void cause를_뺀_값은_null일_수_없다() {
         assertThatThrownBy(() -> new TestException(null, "log", "user", Level.INFO))
                 .isInstanceOf(NullPointerException.class);
@@ -64,6 +89,18 @@ class VoteExceptionTest {
     }
 
     private static class TestException extends VoteException {
+
+        TestException(String logMessage, String userMessage, Level logLevel) {
+            super(logMessage, userMessage, logLevel);
+        }
+
+        TestException(String logMessage, Level logLevel, @Nullable Throwable cause) {
+            super(logMessage, logLevel, cause);
+        }
+
+        TestException(String logMessage, String userMessage, Level logLevel, @Nullable Throwable cause) {
+            super(logMessage, userMessage, logLevel, cause);
+        }
 
         TestException(ErrorCode errorCode, String logMessage, String userMessage, Level logLevel) {
             super(errorCode, logMessage, userMessage, logLevel);

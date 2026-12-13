@@ -6,9 +6,23 @@ import org.slf4j.event.Level;
 
 public abstract class VoteException extends RuntimeException {
 
+    private static final ErrorCode DEFAULT_ERROR_CODE = new ErrorCode("ERROR");
+
     private final ErrorCode errorCode;
     private final String userMessage;
     private final Level logLevel;
+
+    protected VoteException(String logMessage, String userMessage, Level logLevel) {
+        this(DEFAULT_ERROR_CODE, logMessage, userMessage, logLevel, null);
+    }
+
+    protected VoteException(String logMessage, Level logLevel, @Nullable Throwable cause) {
+        this(DEFAULT_ERROR_CODE, logMessage, logLevel, cause);
+    }
+
+    protected VoteException(String logMessage, String userMessage, Level logLevel, @Nullable Throwable cause) {
+        this(DEFAULT_ERROR_CODE, logMessage, userMessage, logLevel, cause);
+    }
 
     protected VoteException(ErrorCode errorCode, String logMessage, String userMessage, Level logLevel) {
         this(errorCode, logMessage, userMessage, logLevel, null);
