@@ -1,6 +1,7 @@
 package com.yong.advancedvote.domain;
 
 import com.yong.advancedvote.domain.exception.InvalidInputException;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -42,7 +43,7 @@ public record Poll(
             TokenHash adminTokenHash,
             @Nullable String title,
             @Nullable String description,
-            @Nullable List<@Nullable String> optionLabels,
+            List<String> optionLabels,
             @Nullable Instant deadline,
             Instant now) {
         return new Poll(
@@ -59,7 +60,7 @@ public record Poll(
     }
 
     private static String validTitle(@Nullable String title) {
-        String stripped = title == null ? "" : title.strip();
+        String stripped = title == null ? "" : normalize(title);
         int length = codePoints(stripped);
         if (length < 1 || length > TITLE_MAX) {
             throw new InvalidInputException(
@@ -69,10 +70,10 @@ public record Poll(
     }
 
     private static @Nullable String validDescription(@Nullable String description) {
-        if (description == null || description.isBlank()) {
+        String stripped = description == null ? "" : normalize(description);
+        if (stripped.isEmpty()) {
             return null;
         }
-        String stripped = description.strip();
         int length = codePoints(stripped);
         if (length > DESCRIPTION_MAX) {
             throw new InvalidInputException(
@@ -81,8 +82,8 @@ public record Poll(
         return stripped;
     }
 
-    private static List<PollOption> validOptions(@Nullable List<@Nullable String> labels) {
-        int count = labels == null ? 0 : labels.size();
+    private static List<PollOption> validOptions(List<String> labels) {
+        int count = labels.size();
         if (count < OPTIONS_MIN || count > OPTIONS_MAX) {
             throw new InvalidInputException(
                     "후보 " + count + "개", "후보는 " + OPTIONS_MIN + "~" + OPTIONS_MAX + "개로 입력해 주세요.");
@@ -90,7 +91,7 @@ public record Poll(
         List<PollOption> options = new ArrayList<>(count);
         Set<String> seen = new HashSet<>();
         for (String label : labels) {
-            String stripped = label == null ? "" : label.strip();
+            String stripped = normalize(label);
             int length = codePoints(stripped);
             if (length < 1 || length > OPTION_LABEL_MAX) {
                 throw new InvalidInputException(
@@ -118,6 +119,23 @@ public record Poll(
                     "마감 시각은 지금부터 " + DEADLINE_MIN_LEAD.toMinutes() + "분 뒤 이후로 정해 주세요.");
         }
         return truncated;
+    }
+
+    private static String normalize(String value) {
+        String nfc = Normalizer.normalize(value, Normalizer.Form.NFC);
+        int start = 0;
+        int end = nfc.length();
+        while (start < end && isSpace(nfc.codePointAt(start))) {
+            start += Character.charCount(nfc.codePointAt(start));
+        }
+        while (end > start && isSpace(nfc.codePointBefore(end))) {
+            end -= Character.charCount(nfc.codePointBefore(end));
+        }
+        return nfc.substring(start, end);
+    }
+
+    private static boolean isSpace(int codePoint) {
+        return Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint);
     }
 
     private static int codePoints(String value) {

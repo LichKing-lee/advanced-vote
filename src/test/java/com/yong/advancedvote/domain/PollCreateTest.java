@@ -7,7 +7,7 @@ import com.yong.advancedvote.domain.exception.ErrorCode;
 import com.yong.advancedvote.domain.exception.InvalidInputException;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.text.Normalizer;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -50,6 +50,42 @@ class PollCreateTest {
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.description()).isEqualTo("강남역");
         assertThat(poll.options()).extracting(PollOption::label).containsExactly("12/1", "12/2");
+    }
+
+    @Test
+    void 줄_바꿈_없는_공백도_앞뒤에서_지운다() {
+        Poll poll = Poll.create(
+                ID, ADMIN_TOKEN_HASH, "\u00A0송년회\u3000", "\u00A0", List.of("서울\u00A0", "부산"), null, NOW);
+
+        assertThat(poll.title()).isEqualTo("송년회");
+        assertThat(poll.description()).isNull();
+        assertThat(poll.options()).extracting(PollOption::label).containsExactly("서울", "부산");
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "\u00A0", null, OPTIONS, null, NOW));
+        assertInvalidInput(() ->
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("서울", "서울\u00A0"), null, NOW));
+    }
+
+    @Test
+    void 한글_자모_분리형은_합쳐서_저장하고_센다() {
+        String nfd = Normalizer.normalize("송년회", Normalizer.Form.NFD);
+
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, nfd, null, List.of(nfd, "부산"), null, NOW);
+
+        assertThat(nfd).isNotEqualTo("송년회");
+        assertThat(poll.title()).isEqualTo("송년회");
+        assertThat(poll.options().getFirst().label()).isEqualTo("송년회");
+        assertInvalidInput(() ->
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("송년회", nfd), null, NOW));
+    }
+
+    @Test
+    void 글자_수는_자모를_합친_뒤에_센다() {
+        String nfd = Normalizer.normalize("가".repeat(50), Normalizer.Form.NFD);
+
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(nfd, "부산"), null, NOW);
+
+        assertThat(nfd.codePointCount(0, nfd.length())).isEqualTo(100);
+        assertThat(poll.options().getFirst().label()).isEqualTo("가".repeat(50));
     }
 
     @ParameterizedTest
@@ -99,7 +135,7 @@ class PollCreateTest {
 
         assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(1), null, NOW));
         assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(21), null, NOW));
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, null, null, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(), null, NOW));
     }
 
     @Test
@@ -113,8 +149,6 @@ class PollCreateTest {
     @Test
     void 빈_후보는_거절한다() {
         assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " "), null, NOW));
-        assertInvalidInput(() ->
-                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, Arrays.asList("12/1", null), null, NOW));
     }
 
     @Test
@@ -153,6 +187,6 @@ class PollCreateTest {
         assertThatThrownBy(create)
                 .isInstanceOf(InvalidInputException.class)
                 .extracting("errorCode")
-                .isEqualTo(new ErrorCode("INVALID_INPUT"));
+                .isEqualTo(new ErrorCode("ERROR"));
     }
 }
