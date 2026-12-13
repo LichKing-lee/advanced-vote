@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.yong.advancedvote.domain.exception.ErrorCode;
+import com.yong.advancedvote.domain.exception.InvalidIdException;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -42,13 +44,15 @@ class RandomIdsTest {
     @ValueSource(strings = {"", "k3Jd9xPq2", "k3Jd9xPq-a", "k3Jd9xPq2_", "가나다라마바사아자차"})
     void 규칙에_맞지_않으면_거부한다(String value) {
         assertThatThrownBy(() -> RandomIds.requireValid(value, "Id"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(InvalidIdException.class)
+                .extracting("errorCode", "userMessage")
+                .containsExactly(new ErrorCode("INVALID_ID"), "잘못된 id입니다.");
     }
 
     @Test
     void id_값_객체도_같은_규칙으로_검사한다() {
-        assertThatThrownBy(() -> new PollId("short")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ParticipantId("short")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new PollId("short")).isInstanceOf(InvalidIdException.class);
+        assertThatThrownBy(() -> new ParticipantId("short")).isInstanceOf(InvalidIdException.class);
         assertThat(PollId.generate().value()).hasSize(10);
         assertThat(ParticipantId.generate().value()).hasSize(10);
     }

@@ -1,5 +1,6 @@
 package com.yong.advancedvote.domain;
 
+import com.yong.advancedvote.domain.exception.InvalidIdException;
 import java.security.SecureRandom;
 
 /**
@@ -26,7 +27,7 @@ final class RandomIds {
 
     static void requireValid(String value, String type) {
         if (value == null || value.length() < LENGTH || !value.chars().allMatch(c -> ALPHABET.indexOf(c) >= 0)) {
-            throw new IllegalArgumentException(type + "는 base62 " + LENGTH + "자 이상이어야 한다: " + value);
+            throw new InvalidIdException(type + "는 base62 " + LENGTH + "자 이상이어야 한다: " + value);
         }
     }
 }
