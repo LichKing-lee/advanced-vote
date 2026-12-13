@@ -28,7 +28,7 @@ class PollCreateTest {
 
     @Test
     void 열린_투표를_만들고_후보_id를_1부터_매긴다() {
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "강남역", List.of("12/1", "12/2", "12/3"), Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "강남역", List.of("12/1", "12/2", "12/3"), null, NOW);
 
         assertThat(poll.id()).isEqualTo(ID);
         assertThat(poll.adminTokenHash()).isEqualTo(ADMIN_TOKEN_HASH);
@@ -47,7 +47,7 @@ class PollCreateTest {
 
     @Test
     void 앞뒤_공백을_지우고_저장한다() {
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "  송년회 ", "\t강남역\n", List.of(" 12/1", "12/2 "), Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "  송년회 ", "\t강남역\n", List.of(" 12/1", "12/2 "), null, NOW);
 
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.description()).isEqualTo("강남역");
@@ -57,34 +57,34 @@ class PollCreateTest {
     @Test
     void 줄_바꿈_없는_공백도_앞뒤에서_지운다() {
         Poll poll = Poll.create(
-                ID, ADMIN_TOKEN_HASH, "\u00A0송년회\u3000", "\u00A0", List.of("서울\u00A0", "부산"), Poll.NO_DEADLINE, NOW);
+                ID, ADMIN_TOKEN_HASH, "\u00A0송년회\u3000", "\u00A0", List.of("서울\u00A0", "부산"), null, NOW);
 
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.description()).isNull();
         assertThat(poll.options()).extracting(PollOption::label).containsExactly("서울", "부산");
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "\u00A0", null, OPTIONS, Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "\u00A0", null, OPTIONS, null, NOW));
         assertInvalidInput(() ->
-                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("서울", "서울\u00A0"), Poll.NO_DEADLINE, NOW));
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("서울", "서울\u00A0"), null, NOW));
     }
 
     @Test
     void 한글_자모_분리형은_합쳐서_저장하고_센다() {
         String nfd = Normalizer.normalize("송년회", Normalizer.Form.NFD);
 
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, nfd, null, List.of(nfd, "부산"), Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, nfd, null, List.of(nfd, "부산"), null, NOW);
 
         assertThat(nfd).isNotEqualTo("송년회");
         assertThat(poll.title()).isEqualTo("송년회");
         assertThat(poll.options().getFirst().label()).isEqualTo("송년회");
         assertInvalidInput(() ->
-                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("송년회", nfd), Poll.NO_DEADLINE, NOW));
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("송년회", nfd), null, NOW));
     }
 
     @Test
     void 글자_수는_자모를_합친_뒤에_센다() {
         String nfd = Normalizer.normalize("가".repeat(50), Normalizer.Form.NFD);
 
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(nfd, "부산"), Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(nfd, "부산"), null, NOW);
 
         assertThat(nfd.codePointCount(0, nfd.length())).isEqualTo(100);
         assertThat(poll.options().getFirst().label()).isEqualTo("가".repeat(50));
@@ -94,7 +94,7 @@ class PollCreateTest {
     @NullSource
     @ValueSource(strings = {"", "   "})
     void 설명이_비어_있으면_없음으로_둔다(@Nullable String description) {
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", description, OPTIONS, Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", description, OPTIONS, null, NOW);
 
         assertThat(poll.description()).isNull();
     }
@@ -103,7 +103,7 @@ class PollCreateTest {
     void 글자_수는_코드_포인트로_센다() {
         String title = "🎉".repeat(100);
 
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, title, null, OPTIONS, Poll.NO_DEADLINE, NOW);
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, title, null, OPTIONS, null, NOW);
 
         assertThat(title.length()).isEqualTo(200);
         assertThat(poll.title()).isEqualTo(title);
@@ -111,56 +111,56 @@ class PollCreateTest {
 
     @Test
     void 제목은_100자까지다() {
-        Poll.create(ID, ADMIN_TOKEN_HASH, "가".repeat(100), null, OPTIONS, Poll.NO_DEADLINE, NOW);
+        Poll.create(ID, ADMIN_TOKEN_HASH, "가".repeat(100), null, OPTIONS, null, NOW);
 
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "가".repeat(101), null, OPTIONS, Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "가".repeat(101), null, OPTIONS, null, NOW));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   "})
     void 제목이_비어_있으면_거절한다(String title) {
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, title, null, OPTIONS, Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, title, null, OPTIONS, null, NOW));
     }
 
     @Test
     void 설명은_500자까지다() {
-        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "가".repeat(500), OPTIONS, Poll.NO_DEADLINE, NOW);
+        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "가".repeat(500), OPTIONS, null, NOW);
 
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "가".repeat(501), OPTIONS, Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", "가".repeat(501), OPTIONS, null, NOW));
     }
 
     @Test
     void 후보는_2개부터_20개까지다() {
-        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(2), Poll.NO_DEADLINE, NOW);
-        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(20), Poll.NO_DEADLINE, NOW);
+        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(2), null, NOW);
+        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(20), null, NOW);
 
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(1), Poll.NO_DEADLINE, NOW));
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(21), Poll.NO_DEADLINE, NOW));
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(), Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(1), null, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, labels(21), null, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of(), null, NOW));
     }
 
     @Test
     void 후보는_50자까지다() {
-        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("가".repeat(50), "12/2"), Poll.NO_DEADLINE, NOW);
+        Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("가".repeat(50), "12/2"), null, NOW);
 
         assertInvalidInput(() ->
-                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("가".repeat(51), "12/2"), Poll.NO_DEADLINE, NOW));
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("가".repeat(51), "12/2"), null, NOW));
     }
 
     @Test
     void 빈_후보는_거절한다() {
-        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " "), Poll.NO_DEADLINE, NOW));
+        assertInvalidInput(() -> Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " "), null, NOW));
     }
 
     @Test
     void 공백을_지운_뒤_같은_후보는_거절한다() {
         assertInvalidInput(() ->
-                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " 12/1 "), Poll.NO_DEADLINE, NOW));
+                Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, List.of("12/1", " 12/1 "), null, NOW));
     }
 
     @Test
-    void 마감_없음은_2099년_12월_31일_23시_59분_한국_시각이다() {
-        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, OPTIONS, Poll.NO_DEADLINE, NOW);
+    void 마감_시각이_없으면_2099년_12월_31일_23시_59분_한국_시각까지다() {
+        Poll poll = Poll.create(ID, ADMIN_TOKEN_HASH, "송년회", null, OPTIONS, null, NOW);
 
         assertThat(poll.deadline()).isEqualTo(Instant.parse("2099-12-31T14:59:00Z"));
         assertThat(poll.deadline().atZone(ZoneId.of("Asia/Seoul")).toLocalDateTime())
