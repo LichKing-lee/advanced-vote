@@ -46,7 +46,7 @@ public record Poll(
             String title,
             @Nullable String description,
             List<String> optionLabels,
-            @Nullable Instant deadline,
+            Instant deadline,
             Instant now) {
         return new Poll(
                 id,
@@ -109,10 +109,7 @@ public record Poll(
         return options;
     }
 
-    private static Instant validDeadline(@Nullable Instant deadline, Instant now) {
-        if (deadline == null) {
-            return NO_DEADLINE;
-        }
+    private static Instant validDeadline(Instant deadline, Instant now) {
         Instant truncated = deadline.truncatedTo(ChronoUnit.MINUTES);
         Instant earliest = now.truncatedTo(ChronoUnit.MINUTES).plus(DEADLINE_MIN_LEAD);
         if (truncated.isBefore(earliest)) {
