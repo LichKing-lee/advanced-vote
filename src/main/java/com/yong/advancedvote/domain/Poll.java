@@ -4,6 +4,8 @@ import com.yong.advancedvote.domain.exception.InvalidInputException;
 import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.Period;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,7 +35,8 @@ public record Poll(
     private static final int OPTIONS_MIN = 2;
     private static final int OPTIONS_MAX = 20;
     private static final Duration DEADLINE_MIN_LEAD = Duration.ofMinutes(3);
-    private static final Instant NO_DEADLINE = Instant.parse("2099-12-31T14:59:00Z");
+    private static final Period DEADLINE_MAX_LEAD = Period.ofYears(1);
+    private static final ZoneId KOREA = ZoneId.of("Asia/Seoul");
 
     public Poll {
         options = List.copyOf(options);
@@ -45,7 +48,7 @@ public record Poll(
             String title,
             @Nullable String description,
             List<String> optionLabels,
-            @Nullable Instant deadline,
+            Instant deadline,
             Instant now) {
         return new Poll(
                 id,
@@ -108,16 +111,20 @@ public record Poll(
         return options;
     }
 
-    private static Instant validDeadline(@Nullable Instant deadline, Instant now) {
-        if (deadline == null) {
-            return NO_DEADLINE;
-        }
+    private static Instant validDeadline(Instant deadline, Instant now) {
         Instant truncated = deadline.truncatedTo(ChronoUnit.MINUTES);
-        Instant earliest = now.truncatedTo(ChronoUnit.MINUTES).plus(DEADLINE_MIN_LEAD);
+        Instant nowMinute = now.truncatedTo(ChronoUnit.MINUTES);
+        Instant earliest = nowMinute.plus(DEADLINE_MIN_LEAD);
+        Instant latest = nowMinute.atZone(KOREA).plus(DEADLINE_MAX_LEAD).toInstant();
         if (truncated.isBefore(earliest)) {
             throw new InvalidInputException(
                     "마감 " + truncated + "이 최소 " + earliest + "보다 이름",
                     "마감 시각은 지금부터 " + DEADLINE_MIN_LEAD.toMinutes() + "분 뒤 이후로 정해 주세요.");
+        }
+        if (truncated.isAfter(latest)) {
+            throw new InvalidInputException(
+                    "마감 " + truncated + "이 최대 " + latest + "보다 늦음",
+                    "마감 시각은 지금부터 " + DEADLINE_MAX_LEAD.getYears() + "년 안으로 정해 주세요.");
         }
         return truncated;
     }
