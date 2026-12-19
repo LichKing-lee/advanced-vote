@@ -8,6 +8,10 @@ group = "com.yong"
 version = "0.0.1-SNAPSHOT"
 description = "advanced-vote"
 
+tasks.bootJar {
+	enabled = false
+}
+
 allprojects {
 	apply(plugin = "java")
 	apply(plugin = "io.spring.dependency-management")
