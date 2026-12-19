@@ -22,7 +22,7 @@ public class PollService {
     }
 
     public PollCreation create(
-            String title, @Nullable String description, List<String> optionLabels, @Nullable Instant deadline) {
+            String title, @Nullable String description, List<String> optionLabels, Instant deadline) {
         PollId id = PollId.generate();
         Token adminToken = Token.generate();
         Poll poll = Poll.create(
