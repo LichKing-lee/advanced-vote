@@ -29,6 +29,7 @@ import org.springframework.context.annotation.Import;
 class PollServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-12-13T10:30:45.123Z");
+    private static final Instant DEADLINE = Instant.parse("2026-12-20T14:59:00Z");
 
     @Autowired
     PollService pollService;
@@ -38,7 +39,7 @@ class PollServiceTest {
 
     @Test
     void 투표를_저장하고_id와_평문_관리_토큰을_돌려준다() {
-        PollCreation creation = pollService.create("송년회", "강남역", List.of("12/1", "12/2"), null);
+        PollCreation creation = pollService.create("송년회", "강남역", List.of("12/1", "12/2"), DEADLINE);
 
         Poll saved = pollRepository.findById(creation.pollId()).orElseThrow();
         assertThat(saved.title()).isEqualTo("송년회");
@@ -46,13 +47,14 @@ class PollServiceTest {
         assertThat(saved.status()).isEqualTo(PollStatus.OPEN);
         assertThat(saved.options()).containsExactly(
                 new PollOption(new PollOptionId(1), "12/1"), new PollOption(new PollOptionId(2), "12/2"));
+        assertThat(saved.deadline()).isEqualTo(DEADLINE);
         assertThat(saved.createdAt()).isEqualTo(NOW);
         assertThat(saved.updatedAt()).isEqualTo(NOW);
     }
 
     @Test
     void DB에는_관리_토큰의_해시만_저장한다() {
-        PollCreation creation = pollService.create("송년회", null, List.of("12/1", "12/2"), null);
+        PollCreation creation = pollService.create("송년회", null, List.of("12/1", "12/2"), DEADLINE);
 
         Poll saved = pollRepository.findById(creation.pollId()).orElseThrow();
         assertThat(saved.adminTokenHash()).isEqualTo(creation.adminToken().hash());
@@ -61,8 +63,8 @@ class PollServiceTest {
 
     @Test
     void 만들_때마다_다른_id와_토큰이다() {
-        PollCreation first = pollService.create("송년회", null, List.of("12/1", "12/2"), null);
-        PollCreation second = pollService.create("송년회", null, List.of("12/1", "12/2"), null);
+        PollCreation first = pollService.create("송년회", null, List.of("12/1", "12/2"), DEADLINE);
+        PollCreation second = pollService.create("송년회", null, List.of("12/1", "12/2"), DEADLINE);
 
         assertThat(first.pollId()).isNotEqualTo(second.pollId());
         assertThat(first.adminToken()).isNotEqualTo(second.adminToken());
@@ -73,7 +75,7 @@ class PollServiceTest {
         RecordingRepository repository = new RecordingRepository();
         PollService service = new PollService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
 
-        assertThatThrownBy(() -> service.create("", null, List.of("12/1", "12/2"), null))
+        assertThatThrownBy(() -> service.create("", null, List.of("12/1", "12/2"), DEADLINE))
                 .isInstanceOf(InvalidInputException.class);
         assertThat(repository.inserted).isEmpty();
     }
