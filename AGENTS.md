@@ -38,3 +38,6 @@
 ### Multi modules
 #### advanced-vote-api
 API 서버
+
+#### advanced-vote-core
+공통 코드 모듈
