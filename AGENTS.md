@@ -38,3 +38,7 @@
 ### Multi modules
 #### advanced-vote-api
 API 서버
+
+#### advanced-vote-core
+공통 코드 모듈
+별도 의존성을 가지지 않음
