@@ -38,6 +38,7 @@
 ### 예외
 - 직접 던지는 예외는 모두 core의 `AdvancedException`을 상속한다. `IllegalArgumentException` 같은 표준 예외를 직접 던지지 않는다.
 - 구체 예외는 그 예외를 쓰는 모듈에 둔다. core에는 공통 타입만 둔다.
+- 에러 코드는 기본으로 `ErrorCode.DEFAULT`를 쓴다. 클라이언트가 특정 오류를 구분해서 처리해야 할 때만 새로 정의한다.
 - 라이브러리가 던진 예외를 감쌀 때는 원래 예외를 `cause`로 넘긴다.
 
 ### Multi modules
