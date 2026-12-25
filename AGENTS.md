@@ -52,6 +52,10 @@
 - 에러 코드는 기본으로 `ErrorCode.DEFAULT`를 쓴다. 클라이언트가 특정 오류를 구분해서 처리해야 할 때만 새로 정의한다.
 - 라이브러리가 던진 예외를 감쌀 때는 원래 예외를 `cause`로 넘긴다.
 
+### 테스트
+- 테스트 데이터는 `@BeforeEach`가 아니라 private 메서드를 직접 호출해서 만든다. 테스트에 중요한 값은 파라미터로 드러낸다.
+- `@BeforeEach`는 DB 정리처럼 테스트 내용과 무관한 환경 준비에만 쓴다.
+
 ### Multi modules
 #### advanced-vote-api
 API 서버
