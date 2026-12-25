@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class PollTest {
 
@@ -47,12 +47,12 @@ class PollTest {
     @NullAndEmptySource
     @ValueSource(strings = "  ")
     void 제목이_비어_있으면_만들_수_없다(String title) {
-        assertThatIllegalArgumentException().isThrownBy(() -> Poll.create(title, null, Set.of(JAN_1)));
+        assertThatExceptionOfType(InvalidPollException.class).isThrownBy(() -> Poll.create(title, null, Set.of(JAN_1)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     void 후보_날짜가_없으면_만들_수_없다(Set<LocalDate> candidateDates) {
-        assertThatIllegalArgumentException().isThrownBy(() -> Poll.create("신년 모임", null, candidateDates));
+        assertThatExceptionOfType(InvalidPollException.class).isThrownBy(() -> Poll.create("신년 모임", null, candidateDates));
     }
 }

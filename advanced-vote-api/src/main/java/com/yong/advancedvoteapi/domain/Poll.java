@@ -28,10 +28,10 @@ public class Poll {
 
     public static Poll create(String title, String description, Set<LocalDate> candidateDates) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("투표 제목은 비어 있을 수 없습니다.");
+            throw new InvalidPollException("투표 제목은 비어 있을 수 없습니다.");
         }
         if (candidateDates == null || candidateDates.isEmpty()) {
-            throw new IllegalArgumentException("후보 날짜는 하나 이상이어야 합니다.");
+            throw new InvalidPollException("후보 날짜는 하나 이상이어야 합니다.");
         }
         String normalizedDescription = description == null || description.isBlank() ? null : description;
         return new Poll(null, title, normalizedDescription, List.copyOf(new TreeSet<>(candidateDates)));
