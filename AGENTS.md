@@ -48,6 +48,8 @@
 - spring boot
 - 도메인 모델을 MongoDB document로 함께 사용한다. (별도의 document 클래스로 분리하지 않는다)
 - document는 record가 아닌 class로 만든다. 생성자는 private으로 두고, 생성과 검증은 정적 메서드 `create()`에서 한다. (DB에서 읽을 때는 검증하지 않는다)
+- 날짜(`LocalDate`)는 `"2027-01-01"` 형식의 문자열로 저장한다. MongoDB에 날짜만 담는 타입이 없기 때문이다. 시각(`Instant`)은 MongoDB의 `Date` 타입으로 저장한다.
+- 개발과 테스트에 Docker가 필요하다. 앱과 테스트 모두 `compose.yaml`의 MongoDB를 사용한다. 테스트는 DB가 비어 있다고 가정하지 않는다. 저장한 데이터는 테스트가 끝나면 지우되, DB 전체를 비우지 않고 그 테스트가 저장한 것만 지운다.
 
 ### 예외
 - 직접 던지는 예외는 모두 core의 `AdvancedException`을 상속한다. `IllegalArgumentException` 같은 표준 예외를 직접 던지지 않는다.
