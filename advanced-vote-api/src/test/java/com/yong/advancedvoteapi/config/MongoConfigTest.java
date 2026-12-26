@@ -48,7 +48,7 @@ class MongoConfigTest {
 
     @Test
     void 응답을_저장하고_다시_읽는다() {
-        Poll poll = save(Poll.create("신년 모임", null, "0123", Set.of(JAN_1, JAN_3)));
+        Poll poll = save(Poll.create("신년 모임", null, "5678", Set.of(JAN_1, JAN_3)));
         Ballot saved = save(Ballot.create(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3)));
 
         Ballot found = mongoTemplate.findById(saved.getId(), Ballot.class);
@@ -56,7 +56,7 @@ class MongoConfigTest {
         assertThat(found).usingRecursiveComparison().isEqualTo(saved);
         assertThat(found.getPollId()).isEqualTo(poll.getId());
         assertThat(found.matchesPin("0123")).isTrue();
-        assertThat(found.matchesPin("9999")).isFalse();
+        assertThat(found.matchesPin("5678")).isFalse();
     }
 
     @Test
