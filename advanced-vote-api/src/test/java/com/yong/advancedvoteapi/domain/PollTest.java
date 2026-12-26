@@ -6,6 +6,8 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -18,9 +20,11 @@ class PollTest {
     private static final LocalDate JAN_3 = LocalDate.of(2027, 1, 3);
     private static final LocalDate JAN_4 = LocalDate.of(2027, 1, 4);
 
+    private static final String PIN = "0123";
+
     @Test
     void 제목과_설명과_후보_날짜로_투표를_만든다() {
-        Poll poll = Poll.create("신년 모임", "강남역 근처\n저녁 7시", Set.of(JAN_1));
+        Poll poll = Poll.create("신년 모임", "강남역 근처\n저녁 7시", PIN, Set.of(JAN_1));
 
         assertThat(poll.getId()).isNull();
         assertThat(poll.getTitle()).isEqualTo("신년 모임");
@@ -30,7 +34,7 @@ class PollTest {
 
     @Test
     void 연속되지_않은_후보_날짜를_날짜순으로_정렬한다() {
-        Poll poll = Poll.create("신년 모임", null, Set.of(JAN_4, JAN_1, JAN_3));
+        Poll poll = Poll.create("신년 모임", null, PIN, Set.of(JAN_4, JAN_1, JAN_3));
 
         assertThat(poll.getCandidateDates()).containsExactly(JAN_1, JAN_3, JAN_4);
     }
@@ -39,7 +43,7 @@ class PollTest {
     @NullAndEmptySource
     @ValueSource(strings = "  ")
     void 설명이_비어_있으면_설명이_없는_투표를_만든다(String description) {
-        Poll poll = Poll.create("신년 모임", description, Set.of(JAN_1));
+        Poll poll = Poll.create("신년 모임", description, PIN, Set.of(JAN_1));
 
         assertThat(poll.getDescription()).isNull();
     }
@@ -49,7 +53,7 @@ class PollTest {
     @ValueSource(strings = "  ")
     void 제목이_비어_있으면_만들_수_없다(String title) {
         assertThatExceptionOfType(InvalidPollException.class)
-                .isThrownBy(() -> Poll.create(title, null, Set.of(JAN_1)))
+                .isThrownBy(() -> Poll.create(title, null, PIN, Set.of(JAN_1)))
                 .withMessage("투표 제목은 비어 있을 수 없습니다.");
     }
 
@@ -57,8 +61,56 @@ class PollTest {
     @NullAndEmptySource
     void 후보_날짜가_없으면_만들_수_없다(Set<LocalDate> candidateDates) {
         assertThatExceptionOfType(InvalidPollException.class)
-                .isThrownBy(() -> Poll.create("신년 모임", null, candidateDates))
+                .isThrownBy(() -> Poll.create("신년 모임", null, PIN, candidateDates))
                 .withMessage("후보 날짜는 하나 이상이어야 합니다.");
+    }
+
+    @Test
+    void 제목은_50자까지_쓸_수_있다() {
+        assertThat(Poll.create("가".repeat(50), null, PIN, Set.of(JAN_1)).getTitle()).hasSize(50);
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("가".repeat(51), null, PIN, Set.of(JAN_1)))
+                .withMessage("투표 제목은 50자를 넘을 수 없습니다.");
+    }
+
+    @Test
+    void 설명은_500자까지_쓸_수_있다() {
+        assertThat(Poll.create("신년 모임", "가".repeat(500), PIN, Set.of(JAN_1)).getDescription()).hasSize(500);
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("신년 모임", "가".repeat(501), PIN, Set.of(JAN_1)))
+                .withMessage("투표 설명은 500자를 넘을 수 없습니다.");
+    }
+
+    @Test
+    void 이모지를_한_글자로_센다() {
+        Poll poll = Poll.create("🎉".repeat(50), null, PIN, Set.of(JAN_1));
+
+        assertThat(poll.getTitle()).isEqualTo("🎉".repeat(50));
+    }
+
+    @Test
+    void 후보_날짜에_null이_있으면_만들_수_없다() {
+        Set<LocalDate> candidateDates = new HashSet<>(Arrays.asList(JAN_1, null));
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("신년 모임", null, PIN, candidateDates))
+                .withMessage("후보 날짜에 빈 값이 있을 수 없습니다.");
+    }
+
+    @Test
+    void PIN이_숫자_4자리가_아니면_만들_수_없다() {
+        assertThatExceptionOfType(InvalidPinException.class)
+                .isThrownBy(() -> Poll.create("신년 모임", null, "123", Set.of(JAN_1)));
+    }
+
+    @Test
+    void PIN으로_만든_사람을_확인한다() {
+        Poll poll = Poll.create("신년 모임", null, PIN, Set.of(JAN_1));
+
+        assertThat(poll.matchesPin(PIN)).isTrue();
+        assertThat(poll.matchesPin("9999")).isFalse();
     }
 
     @Test
@@ -109,10 +161,10 @@ class PollTest {
     }
 
     private Poll createPoll(LocalDate... candidateDates) {
-        return Poll.create("신년 모임", null, Set.of(candidateDates));
+        return Poll.create("신년 모임", null, PIN, Set.of(candidateDates));
     }
 
     private Ballot createBallot(Poll poll, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
-        return Ballot.create(poll, "민수", "0123", firstChoiceDates, secondChoiceDates);
+        return Ballot.create(poll, "민수", PIN, firstChoiceDates, secondChoiceDates);
     }
 }
