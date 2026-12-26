@@ -66,14 +66,14 @@ class BallotTest {
     void 이름이_비어_있으면_만들_수_없다(String participantName) {
         Poll poll = createPoll(JAN_1);
 
-        assertInvalid(poll, participantName, PIN, Set.of(JAN_1), Set.of());
+        assertInvalid(poll, participantName, PIN, Set.of(JAN_1), Set.of(), "참여자 이름은 비어 있을 수 없습니다.");
     }
 
     @Test
     void PIN이_숫자_4자리가_아니면_만들_수_없다() {
         Poll poll = createPoll(JAN_1);
 
-        assertInvalid(poll, "민수", "123", Set.of(JAN_1), Set.of());
+        assertInvalid(poll, "민수", "123", Set.of(JAN_1), Set.of(), "PIN은 숫자 4자리여야 합니다.");
     }
 
     @Test
@@ -89,23 +89,23 @@ class BallotTest {
     void 날짜_목록이_null이면_만들_수_없다() {
         Poll poll = createPoll(JAN_1);
 
-        assertInvalid(poll, "민수", PIN, null, Set.of());
-        assertInvalid(poll, "민수", PIN, Set.of(), null);
+        assertInvalid(poll, "민수", PIN, null, Set.of(), "1순위와 2순위 날짜 목록이 필요합니다.");
+        assertInvalid(poll, "민수", PIN, Set.of(), null, "1순위와 2순위 날짜 목록이 필요합니다.");
     }
 
     @Test
     void 같은_날짜를_일순위와_이순위로_함께_고를_수_없다() {
         Poll poll = createPoll(JAN_1, JAN_3);
 
-        assertInvalid(poll, "민수", PIN, Set.of(JAN_1, JAN_3), Set.of(JAN_3));
+        assertInvalid(poll, "민수", PIN, Set.of(JAN_1, JAN_3), Set.of(JAN_3), "같은 날짜를 1순위와 2순위로 함께 고를 수 없습니다.");
     }
 
     @Test
     void 후보에_없는_날짜는_고를_수_없다() {
         Poll poll = createPoll(JAN_1, JAN_3);
 
-        assertInvalid(poll, "민수", PIN, Set.of(JAN_2), Set.of());
-        assertInvalid(poll, "민수", PIN, Set.of(), Set.of(JAN_2));
+        assertInvalid(poll, "민수", PIN, Set.of(JAN_2), Set.of(), "후보에 없는 날짜는 고를 수 없습니다.");
+        assertInvalid(poll, "민수", PIN, Set.of(), Set.of(JAN_2), "후보에 없는 날짜는 고를 수 없습니다.");
     }
 
     private Poll createPoll(LocalDate... candidateDates) {
@@ -114,8 +114,9 @@ class BallotTest {
         return poll;
     }
 
-    private void assertInvalid(Poll poll, String participantName, String plainPin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
+    private void assertInvalid(Poll poll, String participantName, String plainPin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates, String message) {
         assertThatExceptionOfType(InvalidBallotException.class)
-                .isThrownBy(() -> Ballot.create(poll, participantName, plainPin, firstChoiceDates, secondChoiceDates));
+                .isThrownBy(() -> Ballot.create(poll, participantName, plainPin, firstChoiceDates, secondChoiceDates))
+                .withMessage(message);
     }
 }
