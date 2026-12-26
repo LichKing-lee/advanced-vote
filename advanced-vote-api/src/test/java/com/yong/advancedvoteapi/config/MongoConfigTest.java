@@ -58,12 +58,23 @@ class MongoConfigTest {
     }
 
     @Test
-    void 날짜를_문자열로_저장한다() {
+    void 투표의_후보_날짜를_문자열로_저장한다() {
         Poll saved = save(Poll.create("신년 모임", null, Set.of(JAN_1, JAN_3)));
 
         Document document = mongoTemplate.findById(saved.getId(), Document.class, "polls");
 
         assertThat(document.getList("candidateDates", Object.class)).containsExactly("2027-01-01", "2027-01-03");
+    }
+
+    @Test
+    void 응답의_날짜를_문자열로_저장한다() {
+        Poll poll = save(Poll.create("신년 모임", null, Set.of(JAN_1, JAN_3)));
+        Ballot saved = save(Ballot.create(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3)));
+
+        Document document = mongoTemplate.findById(saved.getId(), Document.class, "ballots");
+
+        assertThat(document.getList("firstChoiceDates", Object.class)).containsExactly("2027-01-01");
+        assertThat(document.getList("secondChoiceDates", Object.class)).containsExactly("2027-01-03");
     }
 
     private <T> T save(T document) {
