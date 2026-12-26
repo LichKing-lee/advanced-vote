@@ -6,6 +6,8 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -61,6 +63,40 @@ class PollTest {
         assertThatExceptionOfType(InvalidPollException.class)
                 .isThrownBy(() -> Poll.create("신년 모임", null, PIN, candidateDates))
                 .withMessage("후보 날짜는 하나 이상이어야 합니다.");
+    }
+
+    @Test
+    void 제목은_50자까지_쓸_수_있다() {
+        assertThat(Poll.create("가".repeat(50), null, PIN, Set.of(JAN_1)).getTitle()).hasSize(50);
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("가".repeat(51), null, PIN, Set.of(JAN_1)))
+                .withMessage("투표 제목은 50자를 넘을 수 없습니다.");
+    }
+
+    @Test
+    void 설명은_500자까지_쓸_수_있다() {
+        assertThat(Poll.create("신년 모임", "가".repeat(500), PIN, Set.of(JAN_1)).getDescription()).hasSize(500);
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("신년 모임", "가".repeat(501), PIN, Set.of(JAN_1)))
+                .withMessage("투표 설명은 500자를 넘을 수 없습니다.");
+    }
+
+    @Test
+    void 이모지를_한_글자로_센다() {
+        Poll poll = Poll.create("🎉".repeat(50), null, PIN, Set.of(JAN_1));
+
+        assertThat(poll.getTitle()).isEqualTo("🎉".repeat(50));
+    }
+
+    @Test
+    void 후보_날짜에_null이_있으면_만들_수_없다() {
+        Set<LocalDate> candidateDates = new HashSet<>(Arrays.asList(JAN_1, null));
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> Poll.create("신년 모임", null, PIN, candidateDates))
+                .withMessage("후보 날짜에 빈 값이 있을 수 없습니다.");
     }
 
     @Test

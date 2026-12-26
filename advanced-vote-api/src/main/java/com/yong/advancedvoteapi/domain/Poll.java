@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -16,6 +17,8 @@ import java.util.TreeSet;
 @Document("polls")
 public class Poll {
 
+    private static final int MAX_TITLE_LENGTH = 50;
+    private static final int MAX_DESCRIPTION_LENGTH = 500;
     private static final Comparator<DateCount> BEST_FIRST = Comparator.comparingInt(DateCount::available)
             .thenComparingInt(DateCount::first)
             .reversed();
@@ -40,11 +43,24 @@ public class Poll {
         if (title == null || title.isBlank()) {
             throw new InvalidPollException("투표 제목은 비어 있을 수 없습니다.");
         }
+        if (lengthOf(title) > MAX_TITLE_LENGTH) {
+            throw new InvalidPollException("투표 제목은 " + MAX_TITLE_LENGTH + "자를 넘을 수 없습니다.");
+        }
+        String normalizedDescription = description == null || description.isBlank() ? null : description;
+        if (normalizedDescription != null && lengthOf(normalizedDescription) > MAX_DESCRIPTION_LENGTH) {
+            throw new InvalidPollException("투표 설명은 " + MAX_DESCRIPTION_LENGTH + "자를 넘을 수 없습니다.");
+        }
         if (candidateDates == null || candidateDates.isEmpty()) {
             throw new InvalidPollException("후보 날짜는 하나 이상이어야 합니다.");
         }
-        String normalizedDescription = description == null || description.isBlank() ? null : description;
+        if (candidateDates.stream().anyMatch(Objects::isNull)) {
+            throw new InvalidPollException("후보 날짜에 빈 값이 있을 수 없습니다.");
+        }
         return new Poll(null, title, normalizedDescription, Pin.fromPlain(plainPin), List.copyOf(new TreeSet<>(candidateDates)));
+    }
+
+    private static int lengthOf(String text) {
+        return text.codePointCount(0, text.length());
     }
 
     public boolean matchesPin(String plainPin) {
