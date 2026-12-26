@@ -1,5 +1,6 @@
 package com.yong.advancedvoteapi.domain;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -23,16 +24,19 @@ public class Poll {
     private String id;
     private final String title;
     private final String description;
+    @Getter(AccessLevel.NONE)
+    private final Pin pin;
     private final List<LocalDate> candidateDates;
 
-    private Poll(String id, String title, String description, List<LocalDate> candidateDates) {
+    private Poll(String id, String title, String description, Pin pin, List<LocalDate> candidateDates) {
         this.id = id;
         this.title = title;
         this.description = description;
+        this.pin = pin;
         this.candidateDates = candidateDates;
     }
 
-    public static Poll create(String title, String description, Set<LocalDate> candidateDates) {
+    public static Poll create(String title, String description, String plainPin, Set<LocalDate> candidateDates) {
         if (title == null || title.isBlank()) {
             throw new InvalidPollException("투표 제목은 비어 있을 수 없습니다.");
         }
@@ -40,7 +44,11 @@ public class Poll {
             throw new InvalidPollException("후보 날짜는 하나 이상이어야 합니다.");
         }
         String normalizedDescription = description == null || description.isBlank() ? null : description;
-        return new Poll(null, title, normalizedDescription, List.copyOf(new TreeSet<>(candidateDates)));
+        return new Poll(null, title, normalizedDescription, Pin.fromPlain(plainPin), List.copyOf(new TreeSet<>(candidateDates)));
+    }
+
+    public boolean matchesPin(String plainPin) {
+        return pin.matches(plainPin);
     }
 
     public List<DateRank> rankDates(List<Ballot> ballots) {

@@ -36,17 +36,19 @@ class MongoConfigTest {
 
     @Test
     void 투표를_저장하고_다시_읽는다() {
-        Poll saved = save(Poll.create("신년 모임", "강남역 근처", Set.of(JAN_1, JAN_3)));
+        Poll saved = save(Poll.create("신년 모임", "강남역 근처", "0123", Set.of(JAN_1, JAN_3)));
 
         Poll found = mongoTemplate.findById(saved.getId(), Poll.class);
 
         assertThat(found).usingRecursiveComparison().isEqualTo(saved);
         assertThat(found.getCandidateDates()).containsExactly(JAN_1, JAN_3);
+        assertThat(found.matchesPin("0123")).isTrue();
+        assertThat(found.matchesPin("9999")).isFalse();
     }
 
     @Test
     void 응답을_저장하고_다시_읽는다() {
-        Poll poll = save(Poll.create("신년 모임", null, Set.of(JAN_1, JAN_3)));
+        Poll poll = save(Poll.create("신년 모임", null, "0123", Set.of(JAN_1, JAN_3)));
         Ballot saved = save(Ballot.create(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3)));
 
         Ballot found = mongoTemplate.findById(saved.getId(), Ballot.class);
@@ -59,7 +61,7 @@ class MongoConfigTest {
 
     @Test
     void 투표의_후보_날짜를_문자열로_저장한다() {
-        Poll saved = save(Poll.create("신년 모임", null, Set.of(JAN_1, JAN_3)));
+        Poll saved = save(Poll.create("신년 모임", null, "0123", Set.of(JAN_1, JAN_3)));
 
         Document document = mongoTemplate.findById(saved.getId(), Document.class, "polls");
 
@@ -68,7 +70,7 @@ class MongoConfigTest {
 
     @Test
     void 응답의_날짜를_문자열로_저장한다() {
-        Poll poll = save(Poll.create("신년 모임", null, Set.of(JAN_1, JAN_3)));
+        Poll poll = save(Poll.create("신년 모임", null, "0123", Set.of(JAN_1, JAN_3)));
         Ballot saved = save(Ballot.create(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3)));
 
         Document document = mongoTemplate.findById(saved.getId(), Document.class, "ballots");

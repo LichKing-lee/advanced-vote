@@ -73,7 +73,9 @@ class BallotTest {
     void PIN이_숫자_4자리가_아니면_만들_수_없다() {
         Poll poll = createPoll(JAN_1);
 
-        assertInvalid(poll, "민수", "123", Set.of(JAN_1), Set.of(), "PIN은 숫자 4자리여야 합니다.");
+        assertThatExceptionOfType(InvalidPinException.class)
+                .isThrownBy(() -> Ballot.create(poll, "민수", "123", Set.of(JAN_1), Set.of()))
+                .withMessage("PIN은 숫자 4자리여야 합니다.");
     }
 
     @Test
@@ -109,7 +111,7 @@ class BallotTest {
     }
 
     private Poll createPoll(LocalDate... candidateDates) {
-        Poll poll = Poll.create("신년 모임", null, Set.of(candidateDates));
+        Poll poll = Poll.create("신년 모임", null, PIN, Set.of(candidateDates));
         ReflectionTestUtils.setField(poll, "id", "poll-1");
         return poll;
     }

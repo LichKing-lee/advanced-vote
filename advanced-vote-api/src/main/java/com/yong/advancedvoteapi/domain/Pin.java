@@ -15,7 +15,7 @@ public class Pin {
 
     public static Pin fromPlain(String plainPin) {
         if (plainPin == null || !plainPin.matches("[0-9]{4}")) {
-            throw new InvalidBallotException("PIN은 숫자 4자리여야 합니다.");
+            throw new InvalidPinException("PIN은 숫자 4자리여야 합니다.");
         }
         return new Pin(ENCODER.encode(plainPin));
     }

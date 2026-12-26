@@ -14,7 +14,7 @@ class PinTest {
     @NullAndEmptySource
     @ValueSource(strings = {"123", "12345", "12a4", " 123", "１２３４"})
     void 숫자_4자리가_아니면_만들_수_없다(String plainPin) {
-        assertThatExceptionOfType(InvalidBallotException.class).isThrownBy(() -> Pin.fromPlain(plainPin));
+        assertThatExceptionOfType(InvalidPinException.class).isThrownBy(() -> Pin.fromPlain(plainPin));
     }
 
     @Test
