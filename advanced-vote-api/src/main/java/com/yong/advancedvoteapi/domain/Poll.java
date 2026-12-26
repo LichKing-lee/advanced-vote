@@ -5,6 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -12,6 +14,10 @@ import java.util.TreeSet;
 @Getter
 @Document("polls")
 public class Poll {
+
+    private static final Comparator<DateCount> BEST_FIRST = Comparator.comparingInt(DateCount::available)
+            .thenComparingInt(DateCount::first)
+            .reversed();
 
     @Id
     private String id;
@@ -35,5 +41,36 @@ public class Poll {
         }
         String normalizedDescription = description == null || description.isBlank() ? null : description;
         return new Poll(null, title, normalizedDescription, List.copyOf(new TreeSet<>(candidateDates)));
+    }
+
+    public List<DateRank> rankDates(List<Ballot> ballots) {
+        List<DateCount> counts = candidateDates.stream()
+                .map(date -> DateCount.of(date, ballots))
+                .sorted(BEST_FIRST.thenComparing(DateCount::date))
+                .toList();
+
+        List<DateRank> ranks = new ArrayList<>();
+        int rank = 1;
+        for (int i = 0; i < counts.size(); i++) {
+            DateCount count = counts.get(i);
+            if (i > 0 && BEST_FIRST.compare(counts.get(i - 1), count) != 0) {
+                rank = i + 1;
+            }
+            ranks.add(new DateRank(rank, count.date(), count.first(), count.second()));
+        }
+        return List.copyOf(ranks);
+    }
+
+    private record DateCount(LocalDate date, int first, int second) {
+
+        static DateCount of(LocalDate date, List<Ballot> ballots) {
+            int first = (int) ballots.stream().filter(ballot -> ballot.getFirstChoiceDates().contains(date)).count();
+            int second = (int) ballots.stream().filter(ballot -> ballot.getSecondChoiceDates().contains(date)).count();
+            return new DateCount(date, first, second);
+        }
+
+        int available() {
+            return first + second;
+        }
     }
 }

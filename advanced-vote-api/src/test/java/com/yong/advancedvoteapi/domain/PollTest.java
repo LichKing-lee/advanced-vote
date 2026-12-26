@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,5 +55,60 @@ class PollTest {
     @NullAndEmptySource
     void 후보_날짜가_없으면_만들_수_없다(Set<LocalDate> candidateDates) {
         assertThatExceptionOfType(InvalidPollException.class).isThrownBy(() -> Poll.create("신년 모임", null, candidateDates));
+    }
+
+    @Test
+    void 참석_가능_인원이_많은_날짜를_우선한다() {
+        Poll poll = createPoll(JAN_1, JAN_3);
+        List<Ballot> ballots = List.of(
+                createBallot(poll, Set.of(JAN_1), Set.of(JAN_3)),
+                createBallot(poll, Set.of(JAN_1), Set.of(JAN_3)),
+                createBallot(poll, Set.of(), Set.of(JAN_3)));
+
+        assertThat(poll.rankDates(ballots)).containsExactly(
+                new DateRank(1, JAN_3, 0, 3),
+                new DateRank(2, JAN_1, 2, 0));
+    }
+
+    @Test
+    void 참석_가능_인원이_같으면_일순위가_많은_날짜를_우선한다() {
+        Poll poll = createPoll(JAN_1, JAN_3);
+        List<Ballot> ballots = List.of(
+                createBallot(poll, Set.of(JAN_1, JAN_3), Set.of()),
+                createBallot(poll, Set.of(JAN_3), Set.of(JAN_1)));
+
+        assertThat(poll.rankDates(ballots)).containsExactly(
+                new DateRank(1, JAN_3, 2, 0),
+                new DateRank(2, JAN_1, 1, 1));
+    }
+
+    @Test
+    void 동점인_날짜는_공동_순위로_하고_날짜순으로_나열한다() {
+        Poll poll = createPoll(JAN_1, JAN_3, JAN_4);
+        List<Ballot> ballots = List.of(
+                createBallot(poll, Set.of(JAN_3), Set.of(JAN_4)),
+                createBallot(poll, Set.of(JAN_4), Set.of(JAN_3)));
+
+        assertThat(poll.rankDates(ballots)).containsExactly(
+                new DateRank(1, JAN_3, 1, 1),
+                new DateRank(1, JAN_4, 1, 1),
+                new DateRank(3, JAN_1, 0, 0));
+    }
+
+    @Test
+    void 응답이_없으면_모든_날짜가_공동_1위다() {
+        Poll poll = createPoll(JAN_1, JAN_3);
+
+        assertThat(poll.rankDates(List.of())).containsExactly(
+                new DateRank(1, JAN_1, 0, 0),
+                new DateRank(1, JAN_3, 0, 0));
+    }
+
+    private Poll createPoll(LocalDate... candidateDates) {
+        return Poll.create("신년 모임", null, Set.of(candidateDates));
+    }
+
+    private Ballot createBallot(Poll poll, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
+        return Ballot.create(poll, "민수", "0123", firstChoiceDates, secondChoiceDates);
     }
 }
