@@ -6,7 +6,23 @@ import com.yong.advancedvote.core.exception.LogLevel;
 
 public class InvalidBallotException extends AdvancedException {
 
-    public InvalidBallotException(String message) {
+    private InvalidBallotException(String message) {
         super(ErrorCode.DEFAULT, message, LogLevel.WARN, message);
+    }
+
+    public static InvalidBallotException blankParticipantName() {
+        return new InvalidBallotException("참여자 이름은 비어 있을 수 없습니다.");
+    }
+
+    public static InvalidBallotException missingChoiceDates() {
+        return new InvalidBallotException("1순위와 2순위 날짜 목록이 필요합니다.");
+    }
+
+    public static InvalidBallotException duplicateChoiceDate() {
+        return new InvalidBallotException("같은 날짜를 1순위와 2순위로 함께 고를 수 없습니다.");
+    }
+
+    public static InvalidBallotException notCandidateDate() {
+        return new InvalidBallotException("후보에 없는 날짜는 고를 수 없습니다.");
     }
 }

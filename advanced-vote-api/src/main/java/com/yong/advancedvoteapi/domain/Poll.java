@@ -41,20 +41,20 @@ public class Poll {
 
     public static Poll create(String title, String description, String plainPin, Set<LocalDate> candidateDates) {
         if (title == null || title.isBlank()) {
-            throw new InvalidPollException("투표 제목은 비어 있을 수 없습니다.");
+            throw InvalidPollException.blankTitle();
         }
         if (lengthOf(title) > MAX_TITLE_LENGTH) {
-            throw new InvalidPollException("투표 제목은 " + MAX_TITLE_LENGTH + "자를 넘을 수 없습니다.");
+            throw InvalidPollException.titleTooLong(MAX_TITLE_LENGTH);
         }
         String normalizedDescription = description == null || description.isBlank() ? null : description;
         if (normalizedDescription != null && lengthOf(normalizedDescription) > MAX_DESCRIPTION_LENGTH) {
-            throw new InvalidPollException("투표 설명은 " + MAX_DESCRIPTION_LENGTH + "자를 넘을 수 없습니다.");
+            throw InvalidPollException.descriptionTooLong(MAX_DESCRIPTION_LENGTH);
         }
         if (candidateDates == null || candidateDates.isEmpty()) {
-            throw new InvalidPollException("후보 날짜는 하나 이상이어야 합니다.");
+            throw InvalidPollException.noCandidateDates();
         }
         if (candidateDates.stream().anyMatch(Objects::isNull)) {
-            throw new InvalidPollException("후보 날짜에 빈 값이 있을 수 없습니다.");
+            throw InvalidPollException.nullCandidateDate();
         }
         return new Poll(null, title, normalizedDescription, Pin.fromPlain(plainPin), List.copyOf(new TreeSet<>(candidateDates)));
     }
