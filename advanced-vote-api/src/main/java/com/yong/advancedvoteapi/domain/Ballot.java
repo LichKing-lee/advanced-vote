@@ -35,16 +35,16 @@ public class Ballot {
 
     public static Ballot create(Poll poll, String participantName, String plainPin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
         if (participantName == null || participantName.isBlank()) {
-            throw new InvalidBallotException("참여자 이름은 비어 있을 수 없습니다.");
+            throw InvalidBallotException.blankParticipantName();
         }
         if (firstChoiceDates == null || secondChoiceDates == null) {
-            throw new InvalidBallotException("1순위와 2순위 날짜 목록이 필요합니다.");
+            throw InvalidBallotException.missingChoiceDates();
         }
         if (!Collections.disjoint(firstChoiceDates, secondChoiceDates)) {
-            throw new InvalidBallotException("같은 날짜를 1순위와 2순위로 함께 고를 수 없습니다.");
+            throw InvalidBallotException.duplicateChoiceDate();
         }
         if (!poll.getCandidateDates().containsAll(firstChoiceDates) || !poll.getCandidateDates().containsAll(secondChoiceDates)) {
-            throw new InvalidBallotException("후보에 없는 날짜는 고를 수 없습니다.");
+            throw InvalidBallotException.notCandidateDate();
         }
         return new Ballot(null, poll.getId(), participantName.strip(), Pin.fromPlain(plainPin),
                 List.copyOf(new TreeSet<>(firstChoiceDates)), List.copyOf(new TreeSet<>(secondChoiceDates)));

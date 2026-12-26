@@ -6,7 +6,27 @@ import com.yong.advancedvote.core.exception.LogLevel;
 
 public class InvalidPollException extends AdvancedException {
 
-    public InvalidPollException(String message) {
+    private InvalidPollException(String message) {
         super(ErrorCode.DEFAULT, message, LogLevel.WARN, message);
+    }
+
+    public static InvalidPollException blankTitle() {
+        return new InvalidPollException("투표 제목은 비어 있을 수 없습니다.");
+    }
+
+    public static InvalidPollException titleTooLong(int maxLength) {
+        return new InvalidPollException("투표 제목은 %d자를 넘을 수 없습니다.".formatted(maxLength));
+    }
+
+    public static InvalidPollException descriptionTooLong(int maxLength) {
+        return new InvalidPollException("투표 설명은 %d자를 넘을 수 없습니다.".formatted(maxLength));
+    }
+
+    public static InvalidPollException noCandidateDates() {
+        return new InvalidPollException("후보 날짜는 하나 이상이어야 합니다.");
+    }
+
+    public static InvalidPollException nullCandidateDate() {
+        return new InvalidPollException("후보 날짜에 빈 값이 있을 수 없습니다.");
     }
 }
