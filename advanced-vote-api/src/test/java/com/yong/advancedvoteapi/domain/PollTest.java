@@ -102,8 +102,7 @@ class PollTest {
     @Test
     void PIN이_숫자_4자리가_아니면_만들_수_없다() {
         assertThatExceptionOfType(InvalidPinException.class)
-                .isThrownBy(() -> Poll.create("신년 모임", null, "123", Set.of(JAN_1)))
-                .withMessage("PIN은 숫자 4자리여야 합니다.");
+                .isThrownBy(() -> Poll.create("신년 모임", null, "123", Set.of(JAN_1)));
     }
 
     @Test

@@ -18,6 +18,14 @@ class PinTest {
     }
 
     @Test
+    void 잘못_입력한_PIN은_로그_메시지에만_남긴다() {
+        InvalidPinException exception = new InvalidPinException("0123 ");
+
+        assertThat(exception.getLogMessage()).isEqualTo("PIN은 숫자 4자리여야 합니다. (입력값: [0123 ])");
+        assertThat(exception.getUserMessage()).isEqualTo("PIN은 숫자 4자리여야 합니다.");
+    }
+
+    @Test
     void 입력한_PIN이_일치하는지_확인한다() {
         Pin pin = Pin.fromPlain("0123");
 

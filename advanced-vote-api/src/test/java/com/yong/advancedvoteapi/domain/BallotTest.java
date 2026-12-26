@@ -74,8 +74,7 @@ class BallotTest {
         Poll poll = createPoll(JAN_1);
 
         assertThatExceptionOfType(InvalidPinException.class)
-                .isThrownBy(() -> Ballot.create(poll, "민수", "123", Set.of(JAN_1), Set.of()))
-                .withMessage("PIN은 숫자 4자리여야 합니다.");
+                .isThrownBy(() -> Ballot.create(poll, "민수", "123", Set.of(JAN_1), Set.of()));
     }
 
     @Test
