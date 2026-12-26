@@ -2,12 +2,12 @@ package com.yong.advancedvoteapi.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import com.yong.advancedvoteapi.domain.Poll;
-import com.yong.advancedvoteapi.repository.PollRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -28,13 +28,13 @@ class PollControllerTest {
     private MockMvcTester mockMvc;
 
     @Autowired
-    private PollRepository pollRepository;
+    private MongoTemplate mongoTemplate;
 
-    private final List<String> createdPollIds = new ArrayList<>();
+    private final List<Poll> savedPolls = new ArrayList<>();
 
     @AfterEach
-    void removeCreatedPolls() {
-        pollRepository.deleteAllById(createdPollIds);
+    void removeSavedPolls() {
+        savedPolls.forEach(mongoTemplate::remove);
     }
 
     @Test
@@ -53,11 +53,11 @@ class PollControllerTest {
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
         Map<String, String> body = JsonPath.read(result.getResponse().getContentAsString(), "$");
-        String id = body.get("id");
-        createdPollIds.add(id);
-        assertThat(body).containsOnlyKeys("id");
+        Poll poll = mongoTemplate.findById(body.get("id"), Poll.class);
+        assertThat(poll).isNotNull();
+        savedPolls.add(poll);
 
-        Poll poll = pollRepository.findById(id).orElseThrow();
+        assertThat(body).containsOnlyKeys("id");
         assertThat(poll.getTitle()).isEqualTo("신년 모임");
         assertThat(poll.getDescription()).isEqualTo("강남역 근처");
         assertThat(poll.matchesPin("0123")).isTrue();
