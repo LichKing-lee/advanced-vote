@@ -6,7 +6,7 @@ import org.springframework.data.convert.ReadingConverter;
 import java.time.LocalDate;
 
 @ReadingConverter
-public class StringToLocalDateConverter implements Converter<String, LocalDate> {
+class StringToLocalDateConverter implements Converter<String, LocalDate> {
 
     @Override
     public LocalDate convert(String source) {
