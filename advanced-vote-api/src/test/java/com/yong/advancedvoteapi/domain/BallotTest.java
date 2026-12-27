@@ -7,6 +7,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +72,14 @@ class BallotTest {
     }
 
     @Test
+    void 이름은_앞뒤_공백을_빼고_20자까지_쓸_수_있다() {
+        Poll poll = createPoll(JAN_1);
+
+        assertThat(Ballot.create(poll, " " + "가".repeat(20) + " ", PIN, Set.of(JAN_1), Set.of()).getParticipantName()).hasSize(20);
+        assertInvalid(poll, "가".repeat(21), PIN, Set.of(JAN_1), Set.of(), "참여자 이름은 20자를 넘을 수 없습니다.");
+    }
+
+    @Test
     void PIN이_숫자_4자리가_아니면_만들_수_없다() {
         Poll poll = createPoll(JAN_1);
 
@@ -92,6 +102,15 @@ class BallotTest {
 
         assertInvalid(poll, "민수", PIN, null, Set.of(), "1순위와 2순위 날짜 목록이 필요합니다.");
         assertInvalid(poll, "민수", PIN, Set.of(), null, "1순위와 2순위 날짜 목록이 필요합니다.");
+    }
+
+    @Test
+    void 고른_날짜에_null이_있으면_만들_수_없다() {
+        Poll poll = createPoll(JAN_1);
+        Set<LocalDate> datesWithNull = new HashSet<>(Arrays.asList(JAN_1, null));
+
+        assertInvalid(poll, "민수", PIN, datesWithNull, Set.of(), "고른 날짜에 빈 값이 있을 수 없습니다.");
+        assertInvalid(poll, "민수", PIN, Set.of(), datesWithNull, "고른 날짜에 빈 값이 있을 수 없습니다.");
     }
 
     @Test

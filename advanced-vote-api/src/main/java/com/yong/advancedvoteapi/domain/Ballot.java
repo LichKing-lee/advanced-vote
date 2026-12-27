@@ -8,12 +8,16 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 @Getter
 @Document("ballots")
 public class Ballot {
+
+    private static final int MAX_PARTICIPANT_NAME_LENGTH = 20;
 
     @Id
     private String id;
@@ -37,8 +41,15 @@ public class Ballot {
         if (participantName == null || participantName.isBlank()) {
             throw InvalidBallotException.blankParticipantName();
         }
+        String strippedName = participantName.strip();
+        if (strippedName.codePointCount(0, strippedName.length()) > MAX_PARTICIPANT_NAME_LENGTH) {
+            throw InvalidBallotException.participantNameTooLong(MAX_PARTICIPANT_NAME_LENGTH);
+        }
         if (firstChoiceDates == null || secondChoiceDates == null) {
             throw InvalidBallotException.missingChoiceDates();
+        }
+        if (Stream.concat(firstChoiceDates.stream(), secondChoiceDates.stream()).anyMatch(Objects::isNull)) {
+            throw InvalidBallotException.nullChoiceDate();
         }
         if (!Collections.disjoint(firstChoiceDates, secondChoiceDates)) {
             throw InvalidBallotException.duplicateChoiceDate();
@@ -46,7 +57,7 @@ public class Ballot {
         if (!poll.getCandidateDates().containsAll(firstChoiceDates) || !poll.getCandidateDates().containsAll(secondChoiceDates)) {
             throw InvalidBallotException.notCandidateDate();
         }
-        return new Ballot(null, poll.getId(), participantName.strip(), Pin.fromPlain(plainPin),
+        return new Ballot(null, poll.getId(), strippedName, Pin.fromPlain(plainPin),
                 List.copyOf(new TreeSet<>(firstChoiceDates)), List.copyOf(new TreeSet<>(secondChoiceDates)));
     }
 
