@@ -27,8 +27,8 @@ public class Ballot {
     private final String participantName;
     @Getter(AccessLevel.NONE)
     private final Pin pin;
-    private final List<LocalDate> firstChoiceDates;
-    private final List<LocalDate> secondChoiceDates;
+    private List<LocalDate> firstChoiceDates;
+    private List<LocalDate> secondChoiceDates;
 
     private Ballot(String id, String pollId, String participantName, Pin pin, List<LocalDate> firstChoiceDates, List<LocalDate> secondChoiceDates) {
         this.id = id;
@@ -47,6 +47,22 @@ public class Ballot {
         if (strippedName.codePointCount(0, strippedName.length()) > MAX_PARTICIPANT_NAME_LENGTH) {
             throw InvalidBallotException.participantNameTooLong(MAX_PARTICIPANT_NAME_LENGTH);
         }
+        validateChoiceDates(poll, firstChoiceDates, secondChoiceDates);
+        return new Ballot(null, poll.getId(), strippedName, Pin.fromPlain(plainPin),
+                sort(firstChoiceDates), sort(secondChoiceDates));
+    }
+
+    public boolean matchesPin(String plainPin) {
+        return pin.matches(plainPin);
+    }
+
+    public void changeDates(Poll poll, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
+        validateChoiceDates(poll, firstChoiceDates, secondChoiceDates);
+        this.firstChoiceDates = sort(firstChoiceDates);
+        this.secondChoiceDates = sort(secondChoiceDates);
+    }
+
+    private static void validateChoiceDates(Poll poll, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
         if (firstChoiceDates == null || secondChoiceDates == null) {
             throw InvalidBallotException.missingChoiceDates();
         }
@@ -59,11 +75,9 @@ public class Ballot {
         if (!poll.getCandidateDates().containsAll(firstChoiceDates) || !poll.getCandidateDates().containsAll(secondChoiceDates)) {
             throw InvalidBallotException.notCandidateDate();
         }
-        return new Ballot(null, poll.getId(), strippedName, Pin.fromPlain(plainPin),
-                List.copyOf(new TreeSet<>(firstChoiceDates)), List.copyOf(new TreeSet<>(secondChoiceDates)));
     }
 
-    public boolean matchesPin(String plainPin) {
-        return pin.matches(plainPin);
+    private static List<LocalDate> sort(Set<LocalDate> dates) {
+        return List.copyOf(new TreeSet<>(dates));
     }
 }
