@@ -39,17 +39,14 @@ class PollControllerTest {
 
     @Test
     void 투표를_만들어_저장하고_id만_돌려준다() throws Exception {
-        MvcTestResult result = mockMvc.post().uri("/polls")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "title": "신년 모임",
-                          "description": "강남역 근처",
-                          "pin": "0123",
-                          "candidateDates": ["2027-01-03", "2027-01-01"]
-                        }
-                        """)
-                .exchange();
+        MvcTestResult result = createPoll("""
+                {
+                  "title": "신년 모임",
+                  "description": "강남역 근처",
+                  "pin": "0123",
+                  "candidateDates": ["2027-01-03", "2027-01-01"]
+                }
+                """);
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
         Map<String, String> body = JsonPath.read(result.getResponse().getContentAsString(), "$");
@@ -62,5 +59,46 @@ class PollControllerTest {
         assertThat(poll.getDescription()).isEqualTo("강남역 근처");
         assertThat(poll.matchesPin("0123")).isTrue();
         assertThat(poll.getCandidateDates()).containsExactly(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 3));
+    }
+
+    @Test
+    void 제목이_비어_있으면_400과_안내_메시지를_돌려준다() {
+        MvcTestResult result = createPoll("""
+                {"title": " ", "pin": "0123", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertBadRequest(result, "투표 제목은 비어 있을 수 없습니다.");
+    }
+
+    @Test
+    void 잘못_입력한_PIN을_응답에_노출하지_않는다() {
+        MvcTestResult result = createPoll("""
+                {"title": "신년 모임", "pin": "01234", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertBadRequest(result, "PIN은 숫자 4자리여야 합니다.");
+    }
+
+    @Test
+    void 없는_날짜를_보내면_400과_안내_메시지를_돌려준다() {
+        MvcTestResult result = createPoll("""
+                {"title": "신년 모임", "pin": "0123", "candidateDates": ["2027-02-30"]}
+                """);
+
+        assertBadRequest(result, "요청 형식이 올바르지 않습니다.");
+    }
+
+    private MvcTestResult createPoll(String content) {
+        return mockMvc.post().uri("/polls")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(content)
+                .exchange();
+    }
+
+    private void assertBadRequest(MvcTestResult result, String message) {
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().isStrictlyEqualTo("""
+                {"code": "ERROR", "message": "%s"}
+                """.formatted(message));
     }
 }
