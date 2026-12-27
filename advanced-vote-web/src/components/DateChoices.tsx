@@ -1,10 +1,9 @@
-export type Choice = 'first' | 'second' | 'none'
+import { useState } from 'react'
+import MonthGrid from './MonthGrid'
 
-const OPTIONS: { value: Choice; label: string }[] = [
-  { value: 'first', label: '1순위' },
-  { value: 'second', label: '2순위' },
-  { value: 'none', label: '불가' },
-]
+export type Choice = 'first' | 'second'
+
+const LABELS: Record<Choice, string> = { first: '1순위', second: '2순위' }
 
 type Props = {
   dates: string[]
@@ -13,19 +12,60 @@ type Props = {
 }
 
 export default function DateChoices({ dates, choices, onChange }: Props) {
-  return dates.map((date) => (
-    <div key={date} role="radiogroup" aria-label={formatDate(date)} className="date-choice">
-      <span>{formatDate(date)}</span>
-      <div className="date-choice-options">
-        {OPTIONS.map(({ value, label }) => (
-          <label key={value} className={value}>
-            <input type="radio" name={date} checked={(choices[date] ?? 'none') === value} onChange={() => onChange({ ...choices, [date]: value })} />
-            {label}
-          </label>
-        ))}
+  const [selectedChoice, setSelectedChoice] = useState<Choice>('first')
+  const months = [...new Set(dates.map((date) => date.slice(0, 7)))]
+
+  function toggle(date: string) {
+    const { [date]: currentChoice, ...otherChoices } = choices
+    onChange(currentChoice === selectedChoice ? otherChoices : { ...otherChoices, [date]: selectedChoice })
+  }
+
+  return (
+    <div className="date-choices">
+      <div role="radiogroup" aria-label="순위" className="choice-options">
+        <label className="first">
+          <input type="radio" name="choice" checked={selectedChoice === 'first'} onChange={() => setSelectedChoice('first')} />
+          {LABELS.first}
+          <small>가능해요</small>
+        </label>
+        <label className="second">
+          <input type="radio" name="choice" checked={selectedChoice === 'second'} onChange={() => setSelectedChoice('second')} />
+          {LABELS.second}
+          <small>조정하면 가능해요</small>
+        </label>
       </div>
+      {months.map((yearMonth) => {
+        const [year, month] = yearMonth.split('-').map(Number)
+        return (
+          <div key={yearMonth} className="calendar">
+            <strong className="calendar-title">
+              {year}년 {month}월
+            </strong>
+            <MonthGrid
+              year={year}
+              month={month}
+              renderDate={(date, day) => {
+                if (!dates.includes(date)) {
+                  return (
+                    <button type="button" disabled>
+                      {day}
+                    </button>
+                  )
+                }
+                const label = choices[date] && LABELS[choices[date]]
+                return (
+                  <button type="button" className={`candidate ${choices[date] ?? ''}`} aria-label={`${formatDate(date)} ${label ?? '불가'}`} onClick={() => toggle(date)}>
+                    {day}
+                    {label && <small>{label}</small>}
+                  </button>
+                )
+              }}
+            />
+          </div>
+        )
+      })}
     </div>
-  ))
+  )
 }
 
 export function formatDate(date: string) {

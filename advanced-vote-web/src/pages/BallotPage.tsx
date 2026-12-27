@@ -75,7 +75,6 @@ function BallotForm({ poll }: { poll: Poll }) {
         </header>
         <section aria-label="날짜 고르기">
           <div className="section-header">가능한 날짜를 골라 주세요</div>
-          <small>1순위: 가능해요 · 2순위: 조정하면 가능해요</small>
           <DateChoices dates={poll.candidateDates} choices={choices} onChange={setChoices} />
         </section>
         <label>
