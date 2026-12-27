@@ -37,7 +37,7 @@ public class BallotService {
         Ballot ballot = ballotRepository.findByPollIdAndParticipantName(pollId, strippedName)
                 .orElseThrow(() -> new BallotNotFoundException(pollId, strippedName));
         if (!ballot.matchesPin(plainPin)) {
-            throw new PinMismatchException(pollId, strippedName);
+            throw PinMismatchException.ballot(pollId, strippedName);
         }
         ballot.changeDates(poll, firstChoiceDates, secondChoiceDates);
         ballotRepository.save(ballot);

@@ -25,11 +25,11 @@ public class Poll {
 
     @Id
     private String id;
-    private final String title;
-    private final String description;
+    private String title;
+    private String description;
     @Getter(AccessLevel.NONE)
     private final Pin pin;
-    private final List<LocalDate> candidateDates;
+    private List<LocalDate> candidateDates;
 
     private Poll(String id, String title, String description, Pin pin, List<LocalDate> candidateDates) {
         this.id = id;
@@ -40,14 +40,32 @@ public class Poll {
     }
 
     public static Poll create(String title, String description, String plainPin, Set<LocalDate> candidateDates) {
+        validate(title, description, candidateDates);
+        return new Poll(null, title, blankToNull(description), Pin.fromPlain(plainPin), sort(candidateDates));
+    }
+
+    public void edit(String title, String description, Set<LocalDate> candidateDates, List<Ballot> ballots) {
+        validate(title, description, candidateDates);
+        List<LocalDate> removedChosenDates = this.candidateDates.stream()
+                .filter(date -> !candidateDates.contains(date))
+                .filter(date -> DateCount.of(date, ballots).available() > 0)
+                .toList();
+        if (!removedChosenDates.isEmpty()) {
+            throw InvalidPollException.chosenDatesRemoved(removedChosenDates);
+        }
+        this.title = title;
+        this.description = blankToNull(description);
+        this.candidateDates = sort(candidateDates);
+    }
+
+    private static void validate(String title, String description, Set<LocalDate> candidateDates) {
         if (title == null || title.isBlank()) {
             throw InvalidPollException.blankTitle();
         }
         if (lengthOf(title) > MAX_TITLE_LENGTH) {
             throw InvalidPollException.titleTooLong(MAX_TITLE_LENGTH);
         }
-        String normalizedDescription = description == null || description.isBlank() ? null : description;
-        if (normalizedDescription != null && lengthOf(normalizedDescription) > MAX_DESCRIPTION_LENGTH) {
+        if (description != null && !description.isBlank() && lengthOf(description) > MAX_DESCRIPTION_LENGTH) {
             throw InvalidPollException.descriptionTooLong(MAX_DESCRIPTION_LENGTH);
         }
         if (candidateDates == null || candidateDates.isEmpty()) {
@@ -56,7 +74,14 @@ public class Poll {
         if (candidateDates.stream().anyMatch(Objects::isNull)) {
             throw InvalidPollException.nullCandidateDate();
         }
-        return new Poll(null, title, normalizedDescription, Pin.fromPlain(plainPin), List.copyOf(new TreeSet<>(candidateDates)));
+    }
+
+    private static String blankToNull(String text) {
+        return text == null || text.isBlank() ? null : text;
+    }
+
+    private static List<LocalDate> sort(Set<LocalDate> dates) {
+        return List.copyOf(new TreeSet<>(dates));
     }
 
     private static int lengthOf(String text) {

@@ -2,11 +2,13 @@ package com.yong.advancedvoteapi.controller;
 
 import com.yong.advancedvoteapi.domain.Poll;
 import com.yong.advancedvoteapi.repository.PollRepository;
+import com.yong.advancedvoteapi.service.PollService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PollController {
 
     private final PollRepository pollRepository;
+    private final PollService pollService;
 
     @PostMapping("/polls")
     @ResponseStatus(HttpStatus.CREATED)
@@ -28,5 +31,11 @@ class PollController {
     PollResponse get(@PathVariable String id) {
         Poll poll = pollRepository.getById(id);
         return PollResponse.from(poll);
+    }
+
+    @PutMapping("/polls/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void edit(@PathVariable String id, @RequestBody EditPollRequest request) {
+        pollService.edit(id, request.pin(), request.title(), request.description(), request.candidateDates());
     }
 }
