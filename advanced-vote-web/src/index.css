@@ -166,6 +166,18 @@ form .primary {
 .calendar button[aria-pressed='true'] {
   background: #2457d6;
   color: #fff;
+  line-height: 1.2;
+}
+
+.calendar button[aria-pressed='true'] small {
+  display: block;
+  color: inherit;
+  font-size: 11px;
+}
+
+.manage-link {
+  justify-self: center;
+  color: #5c6470;
 }
 
 .description {
