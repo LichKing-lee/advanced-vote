@@ -160,6 +160,52 @@ class PollTest {
                 new DateRank(1, JAN_3, 0, 0));
     }
 
+    @Test
+    void 제목과_설명과_후보_날짜를_수정한다() {
+        Poll poll = Poll.create("신년 모임", "강남역 근처", PIN, Set.of(JAN_1, JAN_3));
+
+        poll.edit("송년 모임", " ", Set.of(JAN_4, JAN_3), List.of());
+
+        assertThat(poll.getTitle()).isEqualTo("송년 모임");
+        assertThat(poll.getDescription()).isNull();
+        assertThat(poll.getCandidateDates()).containsExactly(JAN_3, JAN_4);
+        assertThat(poll.matchesPin(PIN)).isTrue();
+    }
+
+    @Test
+    void 응답에서_고른_날짜는_뺄_수_없고_기존_내용을_유지한다() {
+        Poll poll = createPoll(JAN_1, JAN_3, JAN_4);
+        List<Ballot> ballots = List.of(createBallot(poll, Set.of(JAN_1), Set.of(JAN_3)));
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> poll.edit("송년 모임", null, Set.of(JAN_4), ballots))
+                .withMessage("이미 응답에서 고른 날짜는 뺄 수 없습니다. (2027-01-01, 2027-01-03)");
+        assertThat(poll.getTitle()).isEqualTo("신년 모임");
+        assertThat(poll.getCandidateDates()).containsExactly(JAN_1, JAN_3, JAN_4);
+    }
+
+    @Test
+    void 아무도_고르지_않은_날짜는_뺄_수_있다() {
+        Poll poll = createPoll(JAN_1, JAN_3, JAN_4);
+        List<Ballot> ballots = List.of(createBallot(poll, Set.of(JAN_1), Set.of(JAN_3)));
+
+        poll.edit("신년 모임", null, Set.of(JAN_1, JAN_3), ballots);
+
+        assertThat(poll.getCandidateDates()).containsExactly(JAN_1, JAN_3);
+    }
+
+    @Test
+    void 수정할_때도_입력을_검증한다() {
+        Poll poll = createPoll(JAN_1);
+
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> poll.edit(" ", null, Set.of(JAN_1), List.of()))
+                .withMessage("투표 제목은 비어 있을 수 없습니다.");
+        assertThatExceptionOfType(InvalidPollException.class)
+                .isThrownBy(() -> poll.edit("신년 모임", null, Set.of(), List.of()))
+                .withMessage("후보 날짜는 하나 이상이어야 합니다.");
+    }
+
     private Poll createPoll(LocalDate... candidateDates) {
         return Poll.create("신년 모임", null, PIN, Set.of(candidateDates));
     }

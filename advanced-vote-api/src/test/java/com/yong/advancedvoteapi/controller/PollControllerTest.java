@@ -4,8 +4,10 @@ import com.jayway.jsonpath.JsonPath;
 import com.yong.advancedvote.core.exception.AdvancedVoteException;
 import com.yong.advancedvote.core.exception.ErrorCode;
 import com.yong.advancedvote.core.exception.LogLevel;
+import com.yong.advancedvoteapi.domain.Ballot;
 import com.yong.advancedvoteapi.domain.Poll;
 import com.yong.advancedvoteapi.repository.PollRepository;
+import com.yong.advancedvoteapi.service.PollService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,10 +31,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+import static org.springframework.data.mongodb.core.query.Query.query;
 
 @SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
 @AutoConfigureMockMvc
 class PollControllerTest {
+
+    private static final LocalDate JAN_1 = LocalDate.of(2027, 1, 1);
+    private static final LocalDate JAN_3 = LocalDate.of(2027, 1, 3);
 
     @Autowired
     private MockMvcTester mockMvc;
@@ -43,8 +50,11 @@ class PollControllerTest {
     private final List<Poll> savedPolls = new ArrayList<>();
 
     @AfterEach
-    void removeSavedPolls() {
-        savedPolls.forEach(mongoTemplate::remove);
+    void removeSavedPollsAndBallots() {
+        savedPolls.forEach(poll -> {
+            mongoTemplate.remove(query(where("pollId").is(poll.getId())), Ballot.class);
+            mongoTemplate.remove(poll);
+        });
     }
 
     @Test
@@ -125,6 +135,58 @@ class PollControllerTest {
     }
 
     @Test
+    void PIN이_맞으면_투표를_수정한다() {
+        Poll poll = savePoll("0123", JAN_1, JAN_3);
+        mongoTemplate.save(Ballot.create(poll, "민수", "5678", Set.of(JAN_1), Set.of()));
+
+        MvcTestResult result = editPoll(poll.getId(), """
+                {"pin": "0123", "title": "송년 모임", "description": "강남역 근처", "candidateDates": ["2027-01-05", "2027-01-01"]}
+                """);
+
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        Poll edited = mongoTemplate.findById(poll.getId(), Poll.class);
+        assertThat(edited.getTitle()).isEqualTo("송년 모임");
+        assertThat(edited.getDescription()).isEqualTo("강남역 근처");
+        assertThat(edited.getCandidateDates()).containsExactly(JAN_1, LocalDate.of(2027, 1, 5));
+        assertThat(edited.matchesPin("0123")).isTrue();
+    }
+
+    @Test
+    void 응답에서_고른_날짜를_빼면_400과_안내_메시지를_돌려준다() {
+        Poll poll = savePoll("0123", JAN_1, JAN_3);
+        mongoTemplate.save(Ballot.create(poll, "민수", "5678", Set.of(), Set.of(JAN_3)));
+
+        MvcTestResult result = editPoll(poll.getId(), """
+                {"pin": "0123", "title": "신년 모임", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "이미 응답에서 고른 날짜는 뺄 수 없습니다. (2027-01-03)");
+        assertThat(mongoTemplate.findById(poll.getId(), Poll.class)).usingRecursiveComparison().isEqualTo(poll);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"9999\"", "null"})
+    void PIN이_맞지_않으면_투표를_수정할_수_없다(String pin) {
+        Poll poll = savePoll("0123", JAN_1);
+
+        MvcTestResult result = editPoll(poll.getId(), """
+                {"pin": %s, "title": "송년 모임", "candidateDates": ["2027-01-01"]}
+                """.formatted(pin));
+
+        assertError(result, HttpStatus.BAD_REQUEST, "PIN이 맞지 않습니다.");
+        assertThat(mongoTemplate.findById(poll.getId(), Poll.class)).usingRecursiveComparison().isEqualTo(poll);
+    }
+
+    @Test
+    void 없는_투표는_수정할_수_없다() {
+        MvcTestResult result = editPoll("000000000000000000000000", """
+                {"pin": "0123", "title": "송년 모임", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "투표를 찾을 수 없습니다.");
+    }
+
+    @Test
     void 지원하지_않는_메서드로_요청하면_405를_돌려준다() {
         MvcTestResult result = mockMvc.get().uri("/polls").exchange();
 
@@ -147,10 +209,23 @@ class PollControllerTest {
         assertError(result, HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해 주세요.");
     }
 
+    private Poll savePoll(String pin, LocalDate... candidateDates) {
+        Poll poll = mongoTemplate.save(Poll.create("신년 모임", null, pin, Set.of(candidateDates)));
+        savedPolls.add(poll);
+        return poll;
+    }
+
+    private MvcTestResult editPoll(String id, String content) {
+        return mockMvc.put().uri("/polls/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(content)
+                .exchange();
+    }
+
     private MvcTestResult createPollFailingWith(RuntimeException exception) {
         PollRepository failingRepository = mock(PollRepository.class);
         given(failingRepository.save(any())).willThrow(exception);
-        MockMvcTester failingMockMvc = MockMvcTester.of(List.of(new PollController(failingRepository)),
+        MockMvcTester failingMockMvc = MockMvcTester.of(List.of(new PollController(failingRepository, mock(PollService.class))),
                 builder -> builder.setControllerAdvice(new ApiExceptionHandler()).build());
 
         return createPoll(failingMockMvc, """
