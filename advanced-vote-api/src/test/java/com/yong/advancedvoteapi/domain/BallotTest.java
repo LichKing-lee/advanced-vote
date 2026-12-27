@@ -128,6 +128,29 @@ class BallotTest {
         assertInvalid(poll, "민수", PIN, Set.of(), Set.of(JAN_2), "후보에 없는 날짜는 고를 수 없습니다.");
     }
 
+    @Test
+    void 고른_날짜를_새로운_날짜로_모두_바꾼다() {
+        Poll poll = createPoll(JAN_1, JAN_3, JAN_4);
+        Ballot ballot = Ballot.create(poll, "민수", PIN, Set.of(JAN_1), Set.of(JAN_3));
+
+        ballot.changeDates(poll, Set.of(JAN_4, JAN_3), Set.of());
+
+        assertThat(ballot.getFirstChoiceDates()).containsExactly(JAN_3, JAN_4);
+        assertThat(ballot.getSecondChoiceDates()).isEmpty();
+    }
+
+    @Test
+    void 잘못된_날짜로는_바꿀_수_없고_기존_날짜를_유지한다() {
+        Poll poll = createPoll(JAN_1, JAN_3);
+        Ballot ballot = Ballot.create(poll, "민수", PIN, Set.of(JAN_1), Set.of(JAN_3));
+
+        assertThatExceptionOfType(InvalidBallotException.class)
+                .isThrownBy(() -> ballot.changeDates(poll, Set.of(JAN_3), Set.of(JAN_2)))
+                .withMessage("후보에 없는 날짜는 고를 수 없습니다.");
+        assertThat(ballot.getFirstChoiceDates()).containsExactly(JAN_1);
+        assertThat(ballot.getSecondChoiceDates()).containsExactly(JAN_3);
+    }
+
     private Poll createPoll(LocalDate... candidateDates) {
         Poll poll = Poll.create("신년 모임", null, PIN, Set.of(candidateDates));
         ReflectionTestUtils.setField(poll, "id", "poll-1");

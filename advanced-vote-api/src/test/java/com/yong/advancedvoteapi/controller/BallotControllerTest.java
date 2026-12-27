@@ -5,6 +5,8 @@ import com.yong.advancedvoteapi.domain.Ballot;
 import com.yong.advancedvoteapi.domain.Poll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -119,10 +121,68 @@ class BallotControllerTest {
         assertBadRequest(result, "고른 날짜에 빈 값이 있을 수 없습니다.");
     }
 
+    @Test
+    void 이름과_PIN이_맞으면_날짜를_수정한다() {
+        Poll poll = savePoll(JAN_1, JAN_3);
+        Ballot ballot = saveBallot(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3));
+
+        MvcTestResult result = edit(poll.getId(), """
+                {"participantName": " 민수 ", "pin": "0123", "firstChoiceDates": ["2027-01-03"], "secondChoiceDates": []}
+                """);
+
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        Ballot edited = mongoTemplate.findById(ballot.getId(), Ballot.class);
+        assertThat(edited.getFirstChoiceDates()).containsExactly(JAN_3);
+        assertThat(edited.getSecondChoiceDates()).isEmpty();
+        assertThat(edited.getParticipantName()).isEqualTo("민수");
+        assertThat(edited.matchesPin("0123")).isTrue();
+        assertThat(mongoTemplate.count(query(where("pollId").is(poll.getId())), Ballot.class)).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"9999\"", "\"123\"", "null"})
+    void PIN이_맞지_않으면_수정할_수_없다(String pin) {
+        Poll poll = savePoll(JAN_1, JAN_3);
+        Ballot ballot = saveBallot(poll, "민수", "0123", Set.of(JAN_1), Set.of(JAN_3));
+
+        MvcTestResult result = edit(poll.getId(), """
+                {"participantName": "민수", "pin": %s, "firstChoiceDates": [], "secondChoiceDates": []}
+                """.formatted(pin));
+
+        assertBadRequest(result, "PIN이 맞지 않습니다.");
+        assertThat(mongoTemplate.findById(ballot.getId(), Ballot.class)).usingRecursiveComparison().isEqualTo(ballot);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"지영\"", "\" \"", "null"})
+    void 응답이_없는_이름으로는_수정할_수_없다(String participantName) {
+        Poll poll = savePoll(JAN_1);
+        saveBallot(poll, "민수", "0123", Set.of(JAN_1), Set.of());
+
+        MvcTestResult result = edit(poll.getId(), """
+                {"participantName": %s, "pin": "0123", "firstChoiceDates": [], "secondChoiceDates": []}
+                """.formatted(participantName));
+
+        assertBadRequest(result, "응답을 찾을 수 없습니다. 이름을 확인해 주세요.");
+    }
+
+    @Test
+    void 없는_투표의_응답은_수정할_수_없다() {
+        MvcTestResult result = edit("000000000000000000000000", """
+                {"participantName": "민수", "pin": "0123", "firstChoiceDates": [], "secondChoiceDates": []}
+                """);
+
+        assertBadRequest(result, "투표를 찾을 수 없습니다.");
+    }
+
     private Poll savePoll(LocalDate... candidateDates) {
         Poll poll = mongoTemplate.save(Poll.create("신년 모임", null, "5678", Set.of(candidateDates)));
         savedPolls.add(poll);
         return poll;
+    }
+
+    private Ballot saveBallot(Poll poll, String participantName, String pin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
+        return mongoTemplate.save(Ballot.create(poll, participantName, pin, firstChoiceDates, secondChoiceDates));
     }
 
     private MvcTestResult submitWithoutDates(Poll poll, String participantName) {
@@ -133,6 +193,13 @@ class BallotControllerTest {
 
     private MvcTestResult submit(String pollId, String content) {
         return mockMvc.post().uri("/polls/{pollId}/ballots", pollId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(content)
+                .exchange();
+    }
+
+    private MvcTestResult edit(String pollId, String content) {
+        return mockMvc.put().uri("/polls/{pollId}/ballots", pollId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content)
                 .exchange();
