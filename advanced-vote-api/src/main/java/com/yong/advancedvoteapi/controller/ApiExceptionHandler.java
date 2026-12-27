@@ -31,21 +31,15 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     ErrorResponse handle(Exception exception) {
-        return serverError(exception);
+        return logAndRespond(exception);
     }
 
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception exception, @Nullable Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        ErrorResponse response = status.is4xxClientError() ? clientError(exception) : serverError(exception);
-        return ResponseEntity.status(status).headers(headers).body(response);
+        return ResponseEntity.status(status).headers(headers).body(logAndRespond(exception));
     }
 
-    private ErrorResponse clientError(Exception exception) {
-        log.warn(exception.getMessage(), exception);
-        return ErrorResponse.of(ErrorCode.DEFAULT, "요청이 올바르지 않습니다.");
-    }
-
-    private ErrorResponse serverError(Exception exception) {
+    private ErrorResponse logAndRespond(Exception exception) {
         log.error(exception.getMessage(), exception);
         return ErrorResponse.of(ErrorCode.DEFAULT, "에러가 발생했습니다.");
     }

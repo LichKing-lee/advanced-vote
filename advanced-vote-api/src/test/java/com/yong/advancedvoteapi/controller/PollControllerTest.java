@@ -84,19 +84,19 @@ class PollControllerTest {
     }
 
     @Test
-    void 없는_날짜를_보내면_400과_안내_메시지를_돌려준다() {
+    void 없는_날짜를_보내면_400을_돌려준다() {
         MvcTestResult result = createPoll("""
                 {"title": "신년 모임", "pin": "0123", "candidateDates": ["2027-02-30"]}
                 """);
 
-        assertError(result, HttpStatus.BAD_REQUEST, "요청이 올바르지 않습니다.");
+        assertError(result, HttpStatus.BAD_REQUEST, "에러가 발생했습니다.");
     }
 
     @Test
     void 지원하지_않는_메서드로_요청하면_405를_돌려준다() {
         MvcTestResult result = mockMvc.get().uri("/polls").exchange();
 
-        assertError(result, HttpStatus.METHOD_NOT_ALLOWED, "요청이 올바르지 않습니다.");
+        assertError(result, HttpStatus.METHOD_NOT_ALLOWED, "에러가 발생했습니다.");
     }
 
     @Test
