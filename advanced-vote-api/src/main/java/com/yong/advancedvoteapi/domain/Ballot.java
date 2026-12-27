@@ -3,6 +3,7 @@ package com.yong.advancedvoteapi.domain;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
@@ -15,6 +16,7 @@ import java.util.stream.Stream;
 
 @Getter
 @Document("ballots")
+@CompoundIndex(name = "pollId_participantName", def = "{'pollId': 1, 'participantName': 1}", unique = true)
 public class Ballot {
 
     private static final int MAX_PARTICIPANT_NAME_LENGTH = 20;

@@ -1,3 +1,6 @@
 spring:
   application:
     name: advanced-vote-api
+  data:
+    mongodb:
+      auto-index-creation: true
