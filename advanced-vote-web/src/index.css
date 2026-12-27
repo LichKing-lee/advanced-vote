@@ -301,3 +301,35 @@ form .primary {
 .names span:last-child {
   overflow-wrap: anywhere;
 }
+
+.participants {
+  display: grid;
+  gap: 8px;
+}
+
+.participants button {
+  padding: 14px;
+  border: 1px solid #c4c9d1;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+
+.editing-participant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.editing-participant strong {
+  overflow-wrap: anywhere;
+}
+
+.editing-participant button {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #c4c9d1;
+  border-radius: 8px;
+  background: #fff;
+}

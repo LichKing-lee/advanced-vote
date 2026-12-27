@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { getPoll, submitBallot, type Poll } from '../api'
+import BallotComplete from '../components/BallotComplete'
 import DateChoices, { type Choice } from '../components/DateChoices'
 import PinInput from '../components/PinInput'
-import { formatDate } from '../date'
 
 export default function BallotPage() {
   const id = useParams().id!
@@ -57,17 +57,7 @@ function BallotForm({ poll }: { poll: Poll }) {
   }
 
   if (submitted) {
-    return (
-      <>
-        <h1>응답을 제출했어요</h1>
-        {nothingChosen && <p>모두 불가로 제출했어요.</p>}
-        {firstChoiceDates.length > 0 && <p>1순위: {firstChoiceDates.map(formatDate).join(', ')}</p>}
-        {secondChoiceDates.length > 0 && <p>2순위: {secondChoiceDates.map(formatDate).join(', ')}</p>}
-        <Link to={`/polls/${poll.id}/result`} className="secondary">
-          결과 보기
-        </Link>
-      </>
-    )
+    return <BallotComplete title="응답을 제출했어요" pollId={poll.id} firstChoiceDates={firstChoiceDates} secondChoiceDates={secondChoiceDates} />
   }
 
   return (
@@ -76,6 +66,7 @@ function BallotForm({ poll }: { poll: Poll }) {
         <header>
           <h1>{poll.title}</h1>
           {poll.description && <p className="description">{poll.description}</p>}
+          <Link to={`/polls/${poll.id}/ballots/edit`}>이미 제출했어요</Link>
         </header>
         <section aria-label="날짜 고르기">
           <div className="section-header">가능한 날짜를 골라 주세요</div>
