@@ -5,6 +5,8 @@ import com.yong.advancedvoteapi.domain.Poll;
 import com.yong.advancedvoteapi.repository.PollRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -18,6 +20,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -90,6 +93,32 @@ class PollControllerTest {
                 """);
 
         assertError(result, HttpStatus.BAD_REQUEST, "에러가 발생했습니다.");
+    }
+
+    @Test
+    void 투표를_조회한다() {
+        Poll poll = mongoTemplate.save(Poll.create("신년 모임", "강남역 근처", "0123", Set.of(LocalDate.of(2027, 1, 3), LocalDate.of(2027, 1, 1))));
+        savedPolls.add(poll);
+
+        MvcTestResult result = mockMvc.get().uri("/polls/{id}", poll.getId()).exchange();
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().isStrictlyEqualTo("""
+                {
+                  "id": "%s",
+                  "title": "신년 모임",
+                  "description": "강남역 근처",
+                  "candidateDates": ["2027-01-01", "2027-01-03"]
+                }
+                """.formatted(poll.getId()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"000000000000000000000000", "6b2f54"})
+    void 없는_투표를_조회하면_400을_돌려준다(String id) {
+        MvcTestResult result = mockMvc.get().uri("/polls/{id}", id).exchange();
+
+        assertError(result, HttpStatus.BAD_REQUEST, "투표를 찾을 수 없습니다.");
     }
 
     @Test
