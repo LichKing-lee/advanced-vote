@@ -21,7 +21,7 @@ public class OpenApiConfig {
     @Bean
     public OpenApiCustomizer errorResponseCustomizer() {
         ApiResponse clientError = errorResponse("잘못된 요청. message에 사용자에게 보여줄 안내 메시지가 있다.");
-        ApiResponse serverError = errorResponse("서버 오류. 요청을 고쳐도 해결되지 않는다.");
+        ApiResponse serverError = errorResponse("서버 오류. message에 사용자에게 보여줄 안내 메시지가 있다.");
         return openApi -> openApi.getPaths().values().stream()
                 .flatMap(path -> path.readOperations().stream())
                 .forEach(operation -> operation.getResponses()
