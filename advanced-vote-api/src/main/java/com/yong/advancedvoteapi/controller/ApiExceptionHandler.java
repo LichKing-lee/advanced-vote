@@ -1,6 +1,7 @@
 package com.yong.advancedvoteapi.controller;
 
-import com.yong.advancedvote.core.exception.AdvancedException;
+import com.yong.advancedvote.core.exception.AdvancedVoteClientException;
+import com.yong.advancedvote.core.exception.AdvancedVoteException;
 import com.yong.advancedvote.core.exception.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -19,13 +20,13 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    ErrorResponse handle(AdvancedException exception) {
+    ResponseEntity<ErrorResponse> handle(AdvancedVoteException exception) {
         switch (exception.getLogLevel()) {
             case WARN -> log.warn(exception.getLogMessage(), exception);
             case ERROR -> log.error(exception.getLogMessage(), exception);
         }
-        return ErrorResponse.of(exception.getErrorCode(), exception.getUserMessage());
+        HttpStatus status = exception instanceof AdvancedVoteClientException ? HttpStatus.BAD_REQUEST : HttpStatus.INTERNAL_SERVER_ERROR;
+        return ResponseEntity.status(status).body(ErrorResponse.of(exception.getErrorCode(), exception.getUserMessage()));
     }
 
     @ExceptionHandler
