@@ -1,6 +1,6 @@
 const CONNECTION_ERROR = '서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.'
 
-export type CreatePollRequest = {
+export type PollRequest = {
   title: string
   description: string
   pin: string
@@ -41,12 +41,16 @@ export type BallotRequest = {
   secondChoiceDates: string[]
 }
 
-export function createPoll(request: CreatePollRequest): Promise<{ id: string }> {
+export function createPoll(request: PollRequest): Promise<{ id: string }> {
   return send('POST', '/polls', request)
 }
 
 export function getPoll(id: string): Promise<Poll> {
   return send('GET', `/polls/${id}`)
+}
+
+export function editPoll(id: string, request: PollRequest): Promise<void> {
+  return send('PUT', `/polls/${id}`, request)
 }
 
 export function getPollResult(id: string): Promise<PollResult> {

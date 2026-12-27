@@ -52,6 +52,9 @@ export default function PollResultPage() {
       <Link to={`/polls/${id}`} className="secondary">
         투표하러 가기
       </Link>
+      <Link to={`/polls/${id}/edit`} className="manage-link">
+        투표 관리
+      </Link>
     </div>
   )
 }

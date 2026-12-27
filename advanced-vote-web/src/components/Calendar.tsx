@@ -3,13 +3,17 @@ import MonthGrid, { toDateString } from './MonthGrid'
 
 type Props = {
   selectedDates: string[]
+  lockedDates: string[]
   onChange: (dates: string[]) => void
 }
 
-export default function Calendar({ selectedDates, onChange }: Props) {
+export default function Calendar({ selectedDates, lockedDates, onChange }: Props) {
   const now = new Date()
   const today = toDateString(now.getFullYear(), now.getMonth() + 1, now.getDate())
-  const [firstDay, setFirstDay] = useState(new Date(now.getFullYear(), now.getMonth(), 1))
+  const [firstDay, setFirstDay] = useState(() => {
+    const [year, month] = (selectedDates.find((date) => date >= today) ?? today).split('-').map(Number)
+    return new Date(year, month - 1, 1)
+  })
   const year = firstDay.getFullYear()
   const month = firstDay.getMonth() + 1
 
@@ -34,8 +38,9 @@ export default function Calendar({ selectedDates, onChange }: Props) {
         year={year}
         month={month}
         renderDate={(date, day) => (
-          <button type="button" aria-label={`${month}월 ${day}일`} aria-pressed={selectedDates.includes(date)} disabled={date < today} onClick={() => toggle(date)}>
+          <button type="button" aria-label={`${month}월 ${day}일`} aria-pressed={selectedDates.includes(date)} disabled={date < today || lockedDates.includes(date)} onClick={() => toggle(date)}>
             {day}
+            {lockedDates.includes(date) && <small>응답</small>}
           </button>
         )}
       />

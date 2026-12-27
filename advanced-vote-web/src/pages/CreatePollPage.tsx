@@ -1,25 +1,23 @@
 import { useState, type FormEvent } from 'react'
 import { createPoll } from '../api'
-import Calendar from '../components/Calendar'
 import PinInput from '../components/PinInput'
+import PollFields, { type PollContent } from '../components/PollFields'
 
 export default function CreatePollPage() {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [candidateDates, setCandidateDates] = useState<string[]>([])
+  const [content, setContent] = useState<PollContent>({ title: '', description: '', candidateDates: [] })
   const [pin, setPin] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [pollId, setPollId] = useState('')
 
-  const complete = title.trim() !== '' && candidateDates.length > 0 && pin.length === 4
+  const complete = content.title.trim() !== '' && content.candidateDates.length > 0 && pin.length === 4
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setSubmitting(true)
     setErrorMessage('')
     try {
-      const poll = await createPoll({ title, description, pin, candidateDates })
+      const poll = await createPoll({ ...content, pin })
       setPollId(poll.id)
     } catch (error) {
       setErrorMessage((error as Error).message)
@@ -35,21 +33,7 @@ export default function CreatePollPage() {
   return (
     <form onSubmit={submit}>
       <h1>투표 만들기</h1>
-      <label>
-        제목
-        <input value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label>
-        설명 (선택)
-        <textarea rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
-      </label>
-      <section aria-label="후보 날짜">
-        <div className="section-header">
-          <span>후보 날짜</span>
-          <span>{candidateDates.length}개 선택</span>
-        </div>
-        <Calendar selectedDates={candidateDates} onChange={setCandidateDates} />
-      </section>
+      <PollFields value={content} onChange={setContent} />
       <PinInput value={pin} onChange={setPin} hint="수정하거나 삭제할 때 필요해요. 잊어버리면 찾을 수 없어요." />
       {errorMessage && (
         <p role="alert" className="error">
