@@ -78,3 +78,10 @@ API 서버
 #### advanced-vote-core
 공통 코드 모듈
 별도 의존성을 가지지 않음
+
+#### advanced-vote-web
+화면 (React, TypeScript, Vite)
+- Gradle 모듈이 아니다. `advanced-vote-web` 폴더에서 `npm install` 후 `npm run dev`로 실행하고, `npm run build`로 타입 검사와 빌드를 한다.
+- API는 `/api`를 붙여 호출한다. 화면과 API의 주소가 겹치기 때문이다. 개발 서버가 `/api`를 떼고 `localhost:8080`으로 넘긴다.
+- 모바일 화면을 먼저 맞춘다.
+- API 호출은 `fetch`, 스타일은 일반 CSS를 쓴다. 라이브러리는 필요해질 때 추가한다.
