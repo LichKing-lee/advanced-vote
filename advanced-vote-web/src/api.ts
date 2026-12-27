@@ -53,6 +53,10 @@ export function editPoll(id: string, request: PollRequest): Promise<void> {
   return send('PUT', `/polls/${id}`, request)
 }
 
+export function deletePoll(id: string, pin: string): Promise<void> {
+  return send('DELETE', `/polls/${id}`, { pin })
+}
+
 export function getPollResult(id: string): Promise<PollResult> {
   return send('GET', `/polls/${id}/result`)
 }

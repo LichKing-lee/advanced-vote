@@ -345,3 +345,43 @@ form .primary {
   border-radius: 8px;
   background: #fff;
 }
+
+.delete-button,
+.delete-actions button {
+  padding: 14px;
+  border: 1px solid #c4c9d1;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.delete-button {
+  border-color: #b3261e;
+  color: #b3261e;
+}
+
+.delete-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #b3261e;
+  border-radius: 8px;
+}
+
+.delete-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.delete-actions .danger {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
+
+.delete-actions .danger:disabled {
+  border-color: #d9dde3;
+  background: #d9dde3;
+  color: #5c6470;
+}
