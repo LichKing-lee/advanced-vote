@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDate } from '../date'
 import MonthGrid from './MonthGrid'
 
 export type Choice = 'first' | 'second'
@@ -66,9 +67,4 @@ export default function DateChoices({ dates, choices, onChange }: Props) {
       })}
     </div>
   )
-}
-
-export function formatDate(date: string) {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(year, month - 1, day).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })
 }

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { getPoll, submitBallot, type Poll } from '../api'
-import DateChoices, { formatDate, type Choice } from '../components/DateChoices'
+import DateChoices, { type Choice } from '../components/DateChoices'
 import PinInput from '../components/PinInput'
+import { formatDate } from '../date'
 
 export default function BallotPage() {
   const id = useParams().id!
@@ -62,6 +63,9 @@ function BallotForm({ poll }: { poll: Poll }) {
         {nothingChosen && <p>모두 불가로 제출했어요.</p>}
         {firstChoiceDates.length > 0 && <p>1순위: {firstChoiceDates.map(formatDate).join(', ')}</p>}
         {secondChoiceDates.length > 0 && <p>2순위: {secondChoiceDates.map(formatDate).join(', ')}</p>}
+        <Link to={`/polls/${poll.id}/result`} className="secondary">
+          결과 보기
+        </Link>
       </>
     )
   }
@@ -91,6 +95,9 @@ function BallotForm({ poll }: { poll: Poll }) {
         <button type="submit" className="primary" disabled={!complete}>
           제출하기
         </button>
+        <Link to={`/polls/${poll.id}/result`} className="secondary">
+          결과 보기
+        </Link>
       </fieldset>
     </form>
   )
