@@ -38,6 +38,15 @@ form {
   gap: 24px;
 }
 
+fieldset {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 form h1 {
   margin: 0;
 }

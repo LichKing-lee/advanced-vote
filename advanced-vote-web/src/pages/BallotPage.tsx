@@ -68,29 +68,31 @@ function BallotForm({ poll }: { poll: Poll }) {
 
   return (
     <form onSubmit={submit}>
-      <header>
-        <h1>{poll.title}</h1>
-        {poll.description && <p className="description">{poll.description}</p>}
-      </header>
-      <section aria-label="날짜 고르기">
-        <div className="section-header">가능한 날짜를 골라 주세요</div>
-        <small>1순위: 가능해요 · 2순위: 조정하면 가능해요</small>
-        <DateChoices dates={poll.candidateDates} choices={choices} onChange={setChoices} />
-      </section>
-      <label>
-        이름
-        <input value={participantName} onChange={(event) => setParticipantName(event.target.value)} />
-      </label>
-      <PinInput value={pin} onChange={setPin} hint="응답을 수정할 때 필요해요. 잊어버리면 찾을 수 없어요." />
-      {nothingChosen && <p className="notice">고른 날짜가 없어요. 모두 불가로 제출돼요.</p>}
-      {errorMessage && (
-        <p role="alert" className="error">
-          {errorMessage}
-        </p>
-      )}
-      <button type="submit" className="primary" disabled={!complete || submitting}>
-        제출하기
-      </button>
+      <fieldset disabled={submitting}>
+        <header>
+          <h1>{poll.title}</h1>
+          {poll.description && <p className="description">{poll.description}</p>}
+        </header>
+        <section aria-label="날짜 고르기">
+          <div className="section-header">가능한 날짜를 골라 주세요</div>
+          <small>1순위: 가능해요 · 2순위: 조정하면 가능해요</small>
+          <DateChoices dates={poll.candidateDates} choices={choices} onChange={setChoices} />
+        </section>
+        <label>
+          이름
+          <input value={participantName} onChange={(event) => setParticipantName(event.target.value)} />
+        </label>
+        <PinInput value={pin} onChange={setPin} hint="응답을 수정할 때 필요해요. 잊어버리면 찾을 수 없어요." />
+        {nothingChosen && <p className="notice">고른 날짜가 없어요. 모두 불가로 제출돼요.</p>}
+        {errorMessage && (
+          <p role="alert" className="error">
+            {errorMessage}
+          </p>
+        )}
+        <button type="submit" className="primary" disabled={!complete}>
+          제출하기
+        </button>
+      </fieldset>
     </form>
   )
 }
