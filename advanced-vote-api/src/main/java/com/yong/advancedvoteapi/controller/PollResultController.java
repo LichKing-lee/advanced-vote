@@ -3,7 +3,6 @@ package com.yong.advancedvoteapi.controller;
 import com.yong.advancedvoteapi.domain.Ballot;
 import com.yong.advancedvoteapi.domain.DateRank;
 import com.yong.advancedvoteapi.domain.Poll;
-import com.yong.advancedvoteapi.domain.PollNotFoundException;
 import com.yong.advancedvoteapi.repository.BallotRepository;
 import com.yong.advancedvoteapi.repository.PollRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +21,7 @@ class PollResultController {
 
     @GetMapping("/polls/{id}/result")
     PollResultResponse get(@PathVariable String id) {
-        Poll poll = pollRepository.findById(id).orElseThrow(() -> new PollNotFoundException(id));
+        Poll poll = pollRepository.getById(id);
         List<Ballot> ballots = ballotRepository.findAllByPollIdOrderByParticipantName(id);
         List<DateRank> dateRanks = poll.rankDates(ballots);
         return PollResultResponse.of(dateRanks, ballots);
