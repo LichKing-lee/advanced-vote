@@ -14,8 +14,16 @@ public class InvalidBallotException extends AdvancedVoteClientException {
         return new InvalidBallotException("참여자 이름은 비어 있을 수 없습니다.");
     }
 
+    public static InvalidBallotException participantNameTooLong(int maxLength) {
+        return new InvalidBallotException("참여자 이름은 %d자를 넘을 수 없습니다.".formatted(maxLength));
+    }
+
     public static InvalidBallotException missingChoiceDates() {
         return new InvalidBallotException("1순위와 2순위 날짜 목록이 필요합니다.");
+    }
+
+    public static InvalidBallotException nullChoiceDate() {
+        return new InvalidBallotException("고른 날짜에 빈 값이 있을 수 없습니다.");
     }
 
     public static InvalidBallotException duplicateChoiceDate() {
