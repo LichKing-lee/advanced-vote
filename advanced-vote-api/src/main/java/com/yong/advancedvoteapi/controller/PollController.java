@@ -1,7 +1,6 @@
 package com.yong.advancedvoteapi.controller;
 
 import com.yong.advancedvoteapi.domain.Poll;
-import com.yong.advancedvoteapi.domain.PollNotFoundException;
 import com.yong.advancedvoteapi.repository.PollRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,7 +26,7 @@ class PollController {
 
     @GetMapping("/polls/{id}")
     PollResponse get(@PathVariable String id) {
-        Poll poll = pollRepository.findById(id).orElseThrow(() -> new PollNotFoundException(id));
+        Poll poll = pollRepository.getById(id);
         return PollResponse.from(poll);
     }
 }

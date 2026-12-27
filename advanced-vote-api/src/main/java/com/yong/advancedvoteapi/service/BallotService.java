@@ -5,7 +5,6 @@ import com.yong.advancedvoteapi.domain.BallotNotFoundException;
 import com.yong.advancedvoteapi.domain.DuplicateParticipantNameException;
 import com.yong.advancedvoteapi.domain.PinMismatchException;
 import com.yong.advancedvoteapi.domain.Poll;
-import com.yong.advancedvoteapi.domain.PollNotFoundException;
 import com.yong.advancedvoteapi.repository.BallotRepository;
 import com.yong.advancedvoteapi.repository.PollRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,7 @@ public class BallotService {
     private final BallotRepository ballotRepository;
 
     public Ballot submit(String pollId, String participantName, String plainPin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
-        Poll poll = pollRepository.findById(pollId).orElseThrow(() -> new PollNotFoundException(pollId));
+        Poll poll = pollRepository.getById(pollId);
         Ballot ballot = Ballot.create(poll, participantName, plainPin, firstChoiceDates, secondChoiceDates);
         try {
             return ballotRepository.save(ballot);
@@ -33,7 +32,7 @@ public class BallotService {
     }
 
     public void edit(String pollId, String participantName, String plainPin, Set<LocalDate> firstChoiceDates, Set<LocalDate> secondChoiceDates) {
-        Poll poll = pollRepository.findById(pollId).orElseThrow(() -> new PollNotFoundException(pollId));
+        Poll poll = pollRepository.getById(pollId);
         String strippedName = participantName == null ? "" : participantName.strip();
         Ballot ballot = ballotRepository.findByPollIdAndParticipantName(pollId, strippedName)
                 .orElseThrow(() -> new BallotNotFoundException(pollId, strippedName));
