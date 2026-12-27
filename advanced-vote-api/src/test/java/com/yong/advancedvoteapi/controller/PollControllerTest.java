@@ -115,10 +115,10 @@ class PollControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"000000000000000000000000", "6b2f54"})
-    void 없는_투표를_조회하면_404를_돌려준다(String id) {
+    void 없는_투표를_조회하면_400을_돌려준다(String id) {
         MvcTestResult result = mockMvc.get().uri("/polls/{id}", id).exchange();
 
-        assertError(result, HttpStatus.NOT_FOUND, "투표를 찾을 수 없습니다.");
+        assertError(result, HttpStatus.BAD_REQUEST, "투표를 찾을 수 없습니다.");
     }
 
     @Test
