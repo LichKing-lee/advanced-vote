@@ -19,13 +19,20 @@ public class OpenApiConfig {
     }
 
     @Bean
-    public OpenApiCustomizer clientErrorCustomizer() {
-        Schema<?> errorSchema = new Schema<>().$ref("#/components/schemas/ErrorResponse");
-        ApiResponse clientError = new ApiResponse()
-                .description("잘못된 요청. message에 사용자에게 보여줄 안내 메시지가 있다.")
-                .content(new Content().addMediaType("application/json", new MediaType().schema(errorSchema)));
+    public OpenApiCustomizer errorResponseCustomizer() {
+        ApiResponse clientError = errorResponse("잘못된 요청. message에 사용자에게 보여줄 안내 메시지가 있다.");
+        ApiResponse serverError = errorResponse("서버 오류. 요청을 고쳐도 해결되지 않는다.");
         return openApi -> openApi.getPaths().values().stream()
                 .flatMap(path -> path.readOperations().stream())
-                .forEach(operation -> operation.getResponses().addApiResponse("400", clientError));
+                .forEach(operation -> operation.getResponses()
+                        .addApiResponse("400", clientError)
+                        .addApiResponse("500", serverError));
+    }
+
+    private ApiResponse errorResponse(String description) {
+        Schema<?> schema = new Schema<>().$ref("#/components/schemas/ErrorResponse");
+        return new ApiResponse()
+                .description(description)
+                .content(new Content().addMediaType("application/json", new MediaType().schema(schema)));
     }
 }
