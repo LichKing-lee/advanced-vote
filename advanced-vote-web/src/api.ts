@@ -34,7 +34,7 @@ export type PollResult = {
   participants: Participant[]
 }
 
-export type SubmitBallotRequest = {
+export type BallotRequest = {
   participantName: string
   pin: string
   firstChoiceDates: string[]
@@ -53,8 +53,12 @@ export function getPollResult(id: string): Promise<PollResult> {
   return send('GET', `/polls/${id}/result`)
 }
 
-export function submitBallot(pollId: string, request: SubmitBallotRequest): Promise<{ id: string }> {
+export function submitBallot(pollId: string, request: BallotRequest): Promise<{ id: string }> {
   return send('POST', `/polls/${pollId}/ballots`, request)
+}
+
+export function editBallot(pollId: string, request: BallotRequest): Promise<void> {
+  return send('PUT', `/polls/${pollId}/ballots`, request)
 }
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -69,5 +73,5 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
     const error = await response.json().catch(() => null)
     throw new Error(error?.message ?? CONNECTION_ERROR)
   }
-  return response.json()
+  return response.status === 204 ? (undefined as T) : response.json()
 }
