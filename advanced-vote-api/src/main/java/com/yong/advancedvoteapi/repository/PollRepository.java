@@ -12,6 +12,8 @@ public interface PollRepository extends Repository<Poll, String> {
 
     Optional<Poll> findById(String id);
 
+    void delete(Poll poll);
+
     default Poll getById(String id) {
         return findById(id).orElseThrow(() -> new PollNotFoundException(id));
     }

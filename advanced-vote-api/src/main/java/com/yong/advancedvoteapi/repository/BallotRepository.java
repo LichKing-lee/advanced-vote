@@ -13,4 +13,6 @@ public interface BallotRepository extends Repository<Ballot, String> {
     Optional<Ballot> findByPollIdAndParticipantName(String pollId, String participantName);
 
     List<Ballot> findAllByPollIdOrderByParticipantName(String pollId);
+
+    void deleteAllByPollId(String pollId);
 }
