@@ -187,6 +187,48 @@ class PollControllerTest {
     }
 
     @Test
+    void PIN이_맞으면_투표와_그_투표의_응답만_지운다() {
+        Poll poll = savePoll("0123", JAN_1);
+        Ballot ballot = mongoTemplate.save(Ballot.create(poll, "민수", "5678", Set.of(JAN_1), Set.of()));
+        Poll otherPoll = savePoll("0123", JAN_1);
+        Ballot otherBallot = mongoTemplate.save(Ballot.create(otherPoll, "민수", "5678", Set.of(JAN_1), Set.of()));
+
+        MvcTestResult result = deletePoll(poll.getId(), """
+                {"pin": "0123"}
+                """);
+
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mongoTemplate.findById(poll.getId(), Poll.class)).isNull();
+        assertThat(mongoTemplate.findById(ballot.getId(), Ballot.class)).isNull();
+        assertThat(mongoTemplate.findById(otherPoll.getId(), Poll.class)).isNotNull();
+        assertThat(mongoTemplate.findById(otherBallot.getId(), Ballot.class)).isNotNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"9999\"", "null"})
+    void PIN이_맞지_않으면_투표를_지울_수_없다(String pin) {
+        Poll poll = savePoll("0123", JAN_1);
+        Ballot ballot = mongoTemplate.save(Ballot.create(poll, "민수", "5678", Set.of(JAN_1), Set.of()));
+
+        MvcTestResult result = deletePoll(poll.getId(), """
+                {"pin": %s}
+                """.formatted(pin));
+
+        assertError(result, HttpStatus.BAD_REQUEST, "PIN이 맞지 않습니다.");
+        assertThat(mongoTemplate.findById(poll.getId(), Poll.class)).isNotNull();
+        assertThat(mongoTemplate.findById(ballot.getId(), Ballot.class)).isNotNull();
+    }
+
+    @Test
+    void 없는_투표는_지울_수_없다() {
+        MvcTestResult result = deletePoll("000000000000000000000000", """
+                {"pin": "0123"}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "투표를 찾을 수 없습니다.");
+    }
+
+    @Test
     void 지원하지_않는_메서드로_요청하면_405를_돌려준다() {
         MvcTestResult result = mockMvc.get().uri("/polls").exchange();
 
@@ -217,6 +259,13 @@ class PollControllerTest {
 
     private MvcTestResult editPoll(String id, String content) {
         return mockMvc.put().uri("/polls/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(content)
+                .exchange();
+    }
+
+    private MvcTestResult deletePoll(String id, String content) {
+        return mockMvc.delete().uri("/polls/{id}", id)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content)
                 .exchange();

@@ -20,12 +20,23 @@ public class PollService {
     private final BallotRepository ballotRepository;
 
     public void edit(String pollId, String plainPin, String title, String description, Set<LocalDate> candidateDates) {
+        Poll poll = getPollWithPin(pollId, plainPin);
+        List<Ballot> ballots = ballotRepository.findAllByPollIdOrderByParticipantName(pollId);
+        poll.edit(title, description, candidateDates, ballots);
+        pollRepository.save(poll);
+    }
+
+    public void delete(String pollId, String plainPin) {
+        Poll poll = getPollWithPin(pollId, plainPin);
+        pollRepository.delete(poll);
+        ballotRepository.deleteAllByPollId(pollId);
+    }
+
+    private Poll getPollWithPin(String pollId, String plainPin) {
         Poll poll = pollRepository.getById(pollId);
         if (!poll.matchesPin(plainPin)) {
             throw PinMismatchException.poll(pollId);
         }
-        List<Ballot> ballots = ballotRepository.findAllByPollIdOrderByParticipantName(pollId);
-        poll.edit(title, description, candidateDates, ballots);
-        pollRepository.save(poll);
+        return poll;
     }
 }

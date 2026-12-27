@@ -5,6 +5,7 @@ import com.yong.advancedvoteapi.repository.PollRepository;
 import com.yong.advancedvoteapi.service.PollService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,5 +38,11 @@ class PollController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void edit(@PathVariable String id, @RequestBody EditPollRequest request) {
         pollService.edit(id, request.pin(), request.title(), request.description(), request.candidateDates());
+    }
+
+    @DeleteMapping("/polls/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable String id, @RequestBody DeletePollRequest request) {
+        pollService.delete(id, request.pin());
     }
 }
