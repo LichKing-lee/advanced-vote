@@ -2,6 +2,7 @@ package com.yong.advancedvoteapi.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import com.yong.advancedvoteapi.domain.Poll;
+import com.yong.advancedvoteapi.repository.PollRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 @SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
 @AutoConfigureMockMvc
@@ -39,17 +43,14 @@ class PollControllerTest {
 
     @Test
     void 투표를_만들어_저장하고_id만_돌려준다() throws Exception {
-        MvcTestResult result = mockMvc.post().uri("/polls")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "title": "신년 모임",
-                          "description": "강남역 근처",
-                          "pin": "0123",
-                          "candidateDates": ["2027-01-03", "2027-01-01"]
-                        }
-                        """)
-                .exchange();
+        MvcTestResult result = createPoll("""
+                {
+                  "title": "신년 모임",
+                  "description": "강남역 근처",
+                  "pin": "0123",
+                  "candidateDates": ["2027-01-03", "2027-01-01"]
+                }
+                """);
 
         assertThat(result).hasStatus(HttpStatus.CREATED);
         Map<String, String> body = JsonPath.read(result.getResponse().getContentAsString(), "$");
@@ -62,5 +63,71 @@ class PollControllerTest {
         assertThat(poll.getDescription()).isEqualTo("강남역 근처");
         assertThat(poll.matchesPin("0123")).isTrue();
         assertThat(poll.getCandidateDates()).containsExactly(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 3));
+    }
+
+    @Test
+    void 제목이_비어_있으면_400과_안내_메시지를_돌려준다() {
+        MvcTestResult result = createPoll("""
+                {"title": " ", "pin": "0123", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "투표 제목은 비어 있을 수 없습니다.");
+    }
+
+    @Test
+    void 잘못_입력한_PIN을_응답에_노출하지_않는다() {
+        MvcTestResult result = createPoll("""
+                {"title": "신년 모임", "pin": "01234", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "PIN은 숫자 4자리여야 합니다.");
+    }
+
+    @Test
+    void 없는_날짜를_보내면_400을_돌려준다() {
+        MvcTestResult result = createPoll("""
+                {"title": "신년 모임", "pin": "0123", "candidateDates": ["2027-02-30"]}
+                """);
+
+        assertError(result, HttpStatus.BAD_REQUEST, "에러가 발생했습니다.");
+    }
+
+    @Test
+    void 지원하지_않는_메서드로_요청하면_405를_돌려준다() {
+        MvcTestResult result = mockMvc.get().uri("/polls").exchange();
+
+        assertError(result, HttpStatus.METHOD_NOT_ALLOWED, "에러가 발생했습니다.");
+    }
+
+    @Test
+    void 예상하지_못한_오류는_500을_돌려주고_내용을_노출하지_않는다() {
+        PollRepository failingRepository = mock(PollRepository.class);
+        given(failingRepository.save(any())).willThrow(new IllegalStateException("DB 접속 정보"));
+        MockMvcTester failingMockMvc = MockMvcTester.of(List.of(new PollController(failingRepository)),
+                builder -> builder.setControllerAdvice(new ApiExceptionHandler()).build());
+
+        MvcTestResult result = createPoll(failingMockMvc, """
+                {"title": "신년 모임", "pin": "0123", "candidateDates": ["2027-01-01"]}
+                """);
+
+        assertError(result, HttpStatus.INTERNAL_SERVER_ERROR, "에러가 발생했습니다.");
+    }
+
+    private MvcTestResult createPoll(String content) {
+        return createPoll(mockMvc, content);
+    }
+
+    private MvcTestResult createPoll(MockMvcTester mockMvc, String content) {
+        return mockMvc.post().uri("/polls")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(content)
+                .exchange();
+    }
+
+    private void assertError(MvcTestResult result, HttpStatus status, String message) {
+        assertThat(result).hasStatus(status);
+        assertThat(result).bodyJson().isStrictlyEqualTo("""
+                {"code": "ERROR", "message": "%s"}
+                """.formatted(message));
     }
 }
