@@ -47,7 +47,13 @@ fieldset {
   border: 0;
 }
 
-form h1 {
+.stack {
+  display: grid;
+  gap: 24px;
+}
+
+form h1,
+.stack h1 {
   margin: 0;
 }
 
@@ -89,6 +95,17 @@ form .primary {
 .primary:disabled {
   background: #d9dde3;
   color: #5c6470;
+}
+
+.secondary {
+  display: block;
+  padding: 14px;
+  border: 1px solid #2457d6;
+  border-radius: 8px;
+  color: #2457d6;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
 }
 
 .error {
@@ -234,4 +251,53 @@ form .primary {
   border-color: #2457d6;
   background: #dfe8fd;
   color: #17398c;
+}
+
+.date-ranks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.date-ranks li {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #c4c9d1;
+  border-radius: 8px;
+}
+
+.date-rank-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.date-rank-header strong {
+  flex: 1;
+}
+
+.date-rank-header .everyone {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #2457d6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 8px;
+}
+
+.names span:first-child {
+  color: #5c6470;
+}
+
+.names span:last-child {
+  overflow-wrap: anywhere;
 }

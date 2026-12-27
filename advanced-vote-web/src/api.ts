@@ -14,6 +14,26 @@ export type Poll = {
   candidateDates: string[]
 }
 
+export type DateRank = {
+  rank: number
+  date: string
+  availableCount: number
+  firstChoiceCount: number
+  secondChoiceCount: number
+}
+
+export type Participant = {
+  name: string
+  firstChoiceDates: string[]
+  secondChoiceDates: string[]
+}
+
+export type PollResult = {
+  participantCount: number
+  dates: DateRank[]
+  participants: Participant[]
+}
+
 export type SubmitBallotRequest = {
   participantName: string
   pin: string
@@ -27,6 +47,10 @@ export function createPoll(request: CreatePollRequest): Promise<{ id: string }> 
 
 export function getPoll(id: string): Promise<Poll> {
   return send('GET', `/polls/${id}`)
+}
+
+export function getPollResult(id: string): Promise<PollResult> {
+  return send('GET', `/polls/${id}/result`)
 }
 
 export function submitBallot(pollId: string, request: SubmitBallotRequest): Promise<{ id: string }> {
