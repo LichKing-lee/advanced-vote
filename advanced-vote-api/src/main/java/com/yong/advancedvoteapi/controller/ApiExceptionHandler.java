@@ -2,6 +2,7 @@ package com.yong.advancedvoteapi.controller;
 
 import com.yong.advancedvote.core.exception.AdvancedException;
 import com.yong.advancedvote.core.exception.ErrorCode;
+import com.yong.advancedvoteapi.domain.PollNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
@@ -26,6 +27,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case ERROR -> log.error(exception.getLogMessage(), exception);
         }
         return ErrorResponse.of(exception.getErrorCode(), exception.getUserMessage());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ErrorResponse handle(PollNotFoundException exception) {
+        return handle((AdvancedException) exception);
     }
 
     @ExceptionHandler
