@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { createPoll } from '../api'
 import Calendar from '../components/Calendar'
+import PinInput from '../components/PinInput'
 
 export default function CreatePollPage() {
   const [title, setTitle] = useState('')
@@ -49,11 +50,7 @@ export default function CreatePollPage() {
         </div>
         <Calendar selectedDates={candidateDates} onChange={setCandidateDates} />
       </section>
-      <label>
-        PIN (숫자 4자리)
-        <input inputMode="numeric" autoComplete="off" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))} />
-        <small>수정하거나 삭제할 때 필요해요. 잊어버리면 찾을 수 없어요.</small>
-      </label>
+      <PinInput value={pin} onChange={setPin} hint="수정하거나 삭제할 때 필요해요. 잊어버리면 찾을 수 없어요." />
       {errorMessage && (
         <p role="alert" className="error">
           {errorMessage}

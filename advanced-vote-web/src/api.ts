@@ -7,8 +7,30 @@ export type CreatePollRequest = {
   candidateDates: string[]
 }
 
+export type Poll = {
+  id: string
+  title: string
+  description: string | null
+  candidateDates: string[]
+}
+
+export type SubmitBallotRequest = {
+  participantName: string
+  pin: string
+  firstChoiceDates: string[]
+  secondChoiceDates: string[]
+}
+
 export function createPoll(request: CreatePollRequest): Promise<{ id: string }> {
   return send('POST', '/polls', request)
+}
+
+export function getPoll(id: string): Promise<Poll> {
+  return send('GET', `/polls/${id}`)
+}
+
+export function submitBallot(pollId: string, request: SubmitBallotRequest): Promise<{ id: string }> {
+  return send('POST', `/polls/${pollId}/ballots`, request)
 }
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
