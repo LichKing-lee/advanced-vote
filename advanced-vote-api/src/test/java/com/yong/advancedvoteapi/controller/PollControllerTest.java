@@ -1,6 +1,9 @@
 package com.yong.advancedvoteapi.controller;
 
 import com.jayway.jsonpath.JsonPath;
+import com.yong.advancedvote.core.exception.AdvancedVoteException;
+import com.yong.advancedvote.core.exception.ErrorCode;
+import com.yong.advancedvote.core.exception.LogLevel;
 import com.yong.advancedvoteapi.domain.Poll;
 import com.yong.advancedvoteapi.repository.PollRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -130,16 +133,29 @@ class PollControllerTest {
 
     @Test
     void 예상하지_못한_오류는_500을_돌려주고_내용을_노출하지_않는다() {
+        MvcTestResult result = createPollFailingWith(new IllegalStateException("DB 접속 정보"));
+
+        assertError(result, HttpStatus.INTERNAL_SERVER_ERROR, "에러가 발생했습니다.");
+    }
+
+    @Test
+    void 클라이언트_잘못이_아닌_AdvancedVoteException은_500을_돌려준다() {
+        MvcTestResult result = createPollFailingWith(
+                new AdvancedVoteException(ErrorCode.DEFAULT, "잠시 후 다시 시도해 주세요.", LogLevel.ERROR, "DB 접속 정보") {
+                });
+
+        assertError(result, HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해 주세요.");
+    }
+
+    private MvcTestResult createPollFailingWith(RuntimeException exception) {
         PollRepository failingRepository = mock(PollRepository.class);
-        given(failingRepository.save(any())).willThrow(new IllegalStateException("DB 접속 정보"));
+        given(failingRepository.save(any())).willThrow(exception);
         MockMvcTester failingMockMvc = MockMvcTester.of(List.of(new PollController(failingRepository)),
                 builder -> builder.setControllerAdvice(new ApiExceptionHandler()).build());
 
-        MvcTestResult result = createPoll(failingMockMvc, """
+        return createPoll(failingMockMvc, """
                 {"title": "신년 모임", "pin": "0123", "candidateDates": ["2027-01-01"]}
                 """);
-
-        assertError(result, HttpStatus.INTERNAL_SERVER_ERROR, "에러가 발생했습니다.");
     }
 
     private MvcTestResult createPoll(String content) {
