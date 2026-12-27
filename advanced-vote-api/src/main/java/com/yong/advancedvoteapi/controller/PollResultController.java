@@ -5,6 +5,7 @@ import com.yong.advancedvoteapi.domain.DateRank;
 import com.yong.advancedvoteapi.domain.Poll;
 import com.yong.advancedvoteapi.repository.BallotRepository;
 import com.yong.advancedvoteapi.repository.PollRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +20,7 @@ class PollResultController {
     private final PollRepository pollRepository;
     private final BallotRepository ballotRepository;
 
+    @Operation(summary = "결과 조회")
     @GetMapping("/polls/{id}/result")
     PollResultResponse get(@PathVariable String id) {
         Poll poll = pollRepository.getById(id);

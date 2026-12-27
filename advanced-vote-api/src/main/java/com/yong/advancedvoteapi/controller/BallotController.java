@@ -2,6 +2,7 @@ package com.yong.advancedvoteapi.controller;
 
 import com.yong.advancedvoteapi.domain.Ballot;
 import com.yong.advancedvoteapi.service.BallotService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ class BallotController {
 
     private final BallotService ballotService;
 
+    @Operation(summary = "응답 제출")
     @PostMapping("/polls/{pollId}/ballots")
     @ResponseStatus(HttpStatus.CREATED)
     SubmitBallotResponse submit(@PathVariable String pollId, @RequestBody SubmitBallotRequest request) {
@@ -24,6 +26,7 @@ class BallotController {
         return new SubmitBallotResponse(ballot.getId());
     }
 
+    @Operation(summary = "응답 수정")
     @PutMapping("/polls/{pollId}/ballots")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void edit(@PathVariable String pollId, @RequestBody EditBallotRequest request) {
